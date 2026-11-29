@@ -66,7 +66,7 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
 
   <section id="kto">
     <h2>Kto prowadzi stronę</h2>
-    <p>Strona z grami „Młynek”, „Szachy” i „Go” jest bezpłatną, niekomercyjną stroną prowadzoną przez osobę prywatną: <b class="ob" data-n="a2Fpbmltb0QgamVpY2FN">[imię i nazwisko – włącz JavaScript, aby je zobaczyć]</b> (konto GitHub <b>twojadmin</b>), dalej: „Usługodawca” lub „Administrator”.</p>
+    <p>Strona z grami „Młynek”, „Szachy”, „Go”, „Wyścigi klocków” i „Kamień i Cegła” jest bezpłatną, niekomercyjną stroną prowadzoną przez osobę prywatną: <b class="ob" data-n="a2Fpbmltb0QgamVpY2FN">[imię i nazwisko – włącz JavaScript, aby je zobaczyć]</b> (konto GitHub <b>twojadmin</b>), dalej: „Usługodawca” lub „Administrator”.</p>
     <p>Kontakt we wszystkich sprawach, także dotyczących danych osobowych i reklamacji:
       <a class="ob" data-m="bW9jLmR1b2xjaUBrZW55bG0ubmltZGFqb3d0" href="#kto">[adres e-mail – włącz JavaScript, aby go zobaczyć]</a>.</p>
     <p>Kod źródłowy strony: <a href="https://github.com/twojadmin/mlynek" rel="noopener">github.com/twojadmin/mlynek</a>.</p>
@@ -78,7 +78,7 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
 
     <h3>§ 1. Postanowienia ogólne</h3>
     <ol>
-      <li>Regulamin określa zasady korzystania z gier „Młynek”, „Szachy” i „Go” dostępnych pod adresem, z którego otwarto tę stronę (dalej: „Strona”).</li>
+      <li>Regulamin określa zasady korzystania z gier „Młynek”, „Szachy”, „Go”, „Wyścigi klocków” i „Kamień i Cegła” dostępnych pod adresem, z którego otwarto tę stronę (dalej: „Strona”).</li>
       <li>Korzystanie ze Strony jest bezpłatne, nie wymaga rejestracji ani podawania danych osobowych.</li>
       <li>Umowa o świadczenie usług zostaje zawarta z chwilą otwarcia Strony i ulega rozwiązaniu z chwilą jej zamknięcia. Użytkownik może w każdej chwili przestać korzystać ze Strony.</li>
       <li>Regulamin jest dostępny bezpłatnie na Stronie przed rozpoczęciem korzystania z niej. Można go zapisać lub wydrukować za pomocą funkcji przeglądarki.</li>
@@ -94,6 +94,7 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
         </ul>
       </li>
       <li>Strona udostępnia też grę zręcznościową „Wyścigi klocków” dla jednego gracza (z przeciwnikami komputerowymi), dwóch graczy na jednym urządzeniu (podzielony ekran) oraz – w trybie online – do sześciu graczy na różnych urządzeniach. Tryby bez internetu działają wyłącznie w przeglądarce i niczego nie przesyłają. W trybie online stan wyścigu przechodzi przez bazę danych Firebase, tak jak w innych grach online (szczegóły w <a href="#prywatnosc">Polityce prywatności</a>).</li>
+      <li>Strona udostępnia też grę zręcznościową „Kamień i Cegła” (oblężenie dwóch zamków z katapultami) dla dwóch graczy na jednym urządzeniu oraz – w trybie online – dla dwóch graczy na różnych urządzeniach. Tryb bez internetu działa wyłącznie w przeglądarce i niczego nie przesyła. W trybie online przebieg bitwy liczy urządzenie gospodarza, a stan bitwy i sterowanie drugiego gracza przechodzą przez bazę danych Firebase (szczegóły w <a href="#prywatnosc">Polityce prywatności</a>).</li>
       <li>Usługodawca nie prowadzi kont użytkowników, czatu ani innych funkcji umożliwiających publikowanie treści.</li>
       <li>Pokój gry online, w którym przez 7 dni nie wykonano ruchu, może zostać usunięty wraz z zapisanym stanem gry.</li>
     </ol>
@@ -167,7 +168,7 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
       </tr>
       <tr>
         <td data-label="Sytuacja">Gra online (tylko gdy ją wybierzesz)</td>
-        <td data-label="Dane">Adres IP i dane połączenia (w logach Google); w bazie: kod pokoju, stan planszy (w szachach i go: lista ruchów), kolor gospodarza, informacja, czy gracze są online, czas ostatniego ruchu; w wyścigach: losowy identyfikator gracza (nadawany na czas wizyty), wybrana postać i pojazd, ustawienia trasy, a w czasie wyścigu położenie i prędkość pojazdu oraz zdarzenia gry (np. zebrany bonus, meta)</td>
+        <td data-label="Dane">Adres IP i dane połączenia (w logach Google); w bazie: kod pokoju, stan planszy (w szachach i go: lista ruchów), kolor gospodarza, informacja, czy gracze są online, czas ostatniego ruchu; w wyścigach: losowy identyfikator gracza (nadawany na czas wizyty), wybrana postać i pojazd, ustawienia trasy, a w czasie wyścigu położenie i prędkość pojazdu oraz zdarzenia gry (np. zebrany bonus, meta); w grze „Kamień i Cegła”: ustawienia bitwy, a w czasie bitwy położenie bloków murów, kamieni i ludzików, zdarzenia gry (np. trafienie, pożar) oraz sterowanie drugiego gracza (kąt, siła, liczba rzutów, obsada katapulty)</td>
         <td data-label="Cel i podstawa prawna">Przesyłanie ruchów między graczami, czyli świadczenie usługi, o którą prosisz (art. 6 ust. 1 lit. b RODO)</td>
         <td data-label="Odbiorca">Google (Firebase Realtime Database) – jako podmiot przetwarzający dane na zlecenie Administratora; baza znajduje się w regionie europe-west1 (Belgia)</td>
       </tr>
@@ -194,9 +195,10 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
     <p>GitHub, Inc. ma siedzibę w USA. Baza danych gry online znajduje się w UE (Belgia), ale Google może przetwarzać niektóre dane techniczne (np. logi) również poza EOG. Wiadomości e-mail są przechowywane w iCloud – Apple może przetwarzać je również poza EOG. Przekazanie odbywa się na zasadach określonych przez tych dostawców, z wykorzystaniem mechanizmów przewidzianych w rozdziale V RODO (np. decyzji Komisji Europejskiej stwierdzającej odpowiedni stopień ochrony – EU-US Data Privacy Framework – lub standardowych klauzul umownych). Szczegóły: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">Oświadczenie o prywatności GitHub</a>, <a href="https://firebase.google.com/support/privacy" rel="noopener">Prywatność w Firebase</a>, <a href="https://www.apple.com/legal/privacy/pl/" rel="noopener">Polityka prywatności Apple</a>.</p>
 
     <h3>6. Pamięć przeglądarki (localStorage)</h3>
-    <p>Strona nie używa plików cookie. Zapis statystyk biblioteki Firebase w pamięci przeglądarki (tzw. heartbeat) został wyłączony. Tylko w trybie online w pamięci Twojej przeglądarki (localStorage) mogą zostać zapisane:</p>
+    <p>Strona nie używa plików cookie. Zapis statystyk biblioteki Firebase w pamięci przeglądarki (tzw. heartbeat) został wyłączony. W pamięci Twojej przeglądarki (localStorage) mogą zostać zapisane – poza ustawieniami gry „Kamień i Cegła” tylko w trybie online:</p>
     <ul>
       <li><code>mlynek-host-…</code>, <code>szachy-host-…</code> lub <code>go-host-…</code> (z kodem pokoju) – stan gry u gospodarza pokoju, aby po odświeżeniu strony można było kontynuować partię. Usuwany, gdy gospodarz zamknie pokój przyciskiem „Menu”.</li>
+      <li><code>kic-cfg</code> – ostatnio wybrane ustawienia bitwy w grze „Kamień i Cegła” (liczba ludzików, wielkość kamieni, wysokość murów), żeby nie trzeba było ich ustawiać od nowa.</li>
       <li><code>firebase:host:…</code> – adres serwera Firebase, przez który przeglądarka łączy się z bazą (przyspiesza ponowne połączenie).</li>
       <li><code>firebase:previous_websocket_failure</code> – techniczny znacznik, czy poprzednie połączenie się nie udało (wtedy biblioteka wybiera inny sposób łączenia).</li>
     </ul>
@@ -229,6 +231,7 @@ th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom:
       <li>Szachy korzystają z biblioteki <a href="https://github.com/jhlywa/chess.js" rel="noopener">chess.js</a>, © 2025 Jeff Hlywa, na licencji BSD 2-Clause (<a href="vendor/CHESSJS-LICENSE.txt">pełny tekst licencji</a>).</li>
       <li>Strona korzysta z biblioteki <a href="https://github.com/firebase/firebase-js-sdk" rel="noopener">Firebase JavaScript SDK</a> (moduły app, database i – w panelu administratora – auth), © Google LLC, na licencji Apache 2.0 (<a href="vendor/FIREBASE-LICENSE.txt">pełny tekst licencji</a>). Dołączona wersja została zmodyfikowana: wyłączono zapis statystyk „heartbeat” w pamięci przeglądarki.</li>
       <li>„Wyścigi klocków” – grafika (tekstury i postacie rysowane w kodzie), silnik 3D, generator torów i przeciwnicy komputerowi są własnym kodem strony. Gra nawiązuje do ogólnego stylu gier z blokami, ale nie korzysta z plików ani grafik innych gier i nie jest powiązana z projektami Minetest/Luanti.</li>
+      <li>„Kamień i Cegła” – gra, grafika (rysowana w kodzie) i dźwięki (generowane w przeglądarce) są własnym kodem strony. Fizykę liczy biblioteka <a href="https://github.com/liabru/matter-js" rel="noopener">Matter.js</a> 0.19.0, © Liam Brummitt i współtwórcy, na licencji MIT (<a href="vendor/MATTERJS-LICENSE.txt">pełny tekst licencji</a>). Czcionki <a href="https://github.com/Omnibus-Type/Grenze-Gotisch" rel="noopener">Grenze Gotisch</a> i <a href="https://github.com/huertatipografica/Alegreya-Sans" rel="noopener">Alegreya Sans</a> są dołączone do strony (bez łączenia z Google Fonts) na licencji SIL Open Font License 1.1 (<a href="vendor/fonts/GRENZE-GOTISCH-OFL.txt">licencja Grenze Gotisch</a>, <a href="vendor/fonts/ALEGREYA-SANS-OFL.txt">licencja Alegreya Sans</a>).</li>
       <li>GitHub, Google i Firebase są znakami towarowymi ich właścicieli. Strona nie jest powiązana z tymi firmami.</li>
     </ul>
   </section>

@@ -142,6 +142,76 @@
           ".validate": false
         }
       }
+    },
+    "siege": {
+      ".indexOn": [
+        "t"
+      ],
+      ".read": "auth != null && auth.uid === 'XZTfUD8rR7RPic9VkxAHy9QClkL2'",
+      ".write": "auth != null && auth.uid === 'XZTfUD8rR7RPic9VkxAHy9QClkL2'",
+      "$room": {
+        ".read": "$room.matches(/^[a-z0-9]{6,12}$/)",
+        ".write": "$room.matches(/^[a-z0-9]{6,12}$/)",
+        "cfg": {
+          ".validate": "newData.hasChildren(['d', 'g'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "g": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000000000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "pres": {
+          "h": {
+            ".validate": "newData.isBoolean()"
+          },
+          "g": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "k": {
+          ".validate": "newData.hasChildren(['d', 'n'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 60000"
+          },
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "s": {
+          ".validate": "newData.hasChildren(['d'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 60000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "in": {
+          ".validate": "newData.hasChildren(['d'])",
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
