@@ -1,6 +1,6 @@
 # Młynek
 
-Gry w przeglądarce – młynek (Nine Men's Morris), szachy, go i wyścigi klocków – bez instalacji.
+Gry w przeglądarce – młynek (Nine Men's Morris), szachy, go, wyścigi klocków i Kamień i Cegła – bez instalacji.
 
 **Młynek** (`index.html`)
 - 👥 **Dwóch graczy** na jednym urządzeniu
@@ -46,6 +46,16 @@ Gry w przeglądarce – młynek (Nine Men's Morris), szachy, go i wyścigi klock
 - przyciski dotykowe na telefonie/tablecie (osobne dla każdej połowy ekranu) i obsługa padów
 - własny mały renderer WebGL (`wyscigi-render.js`), bez zewnętrznych bibliotek; tekstury 16×16
   rysowane w kodzie; gra nic nie zapisuje i nie łączy się z siecią
+
+**Kamień i Cegła** (`kamien.html`)
+- 🏰 oblężenie dwóch zamków z katapultami w czasie rzeczywistym, z fizyką ([Matter.js](https://github.com/liabru/matter-js)):
+  mury z kamienia, cegły i drewna, pożary, wiatr, ludziki gaszące ogień i łatające wyrwy
+- 👥 dwóch graczy na jednym urządzeniu (klawiatura albo przyciski dotykowe); ustawienia bitwy przed startem
+- 🌐 gra online dla dwóch osób (`kamien-online.js`, `siege/<kod>` w bazie): gospodarz (Zamek Zachodni)
+  liczy całą fizykę u siebie i ~8×/s wysyła stan bitwy (co 3 s pełny obraz bloków, w międzyczasie tylko zmiany
+  i zdarzenia efektów); gość (Zamek Wschodni) rysuje go płynnie, efekty (pył, iskry, dźwięki) odtwarza u siebie
+  i wysyła tylko swoje sterowanie; ok. 30 MB transferu na godzinę bitwy; gdy któryś gracz się rozłączy, bitwa czeka
+- Matter.js i czcionki (Grenze Gotisch, Alegreya Sans, licencja OFL) są w `vendor/` – strona nie łączy się z CDN ani z Google Fonts
 
 ## Jak działa gra online
 
@@ -130,7 +140,8 @@ Branch: `main`, folder `/ (root)` → Save. Po chwili gra będzie pod adresem
 - `engine.js` – zasady gry i AI (negamax z cięciami alfa‑beta, iteracyjne pogłębianie)
 - `firebase-config.js` – adres bazy Firebase
 - `database.rules.json` – reguły bezpieczeństwa bazy
-- `admin.html` – ukryty panel administratora (usuwanie starych pokojów)
+- `admin.html` – ukryty panel administratora (usuwanie starych pokojów, także `races/` i `siege/`)
+- `kamien.html` + `kamien-online.js` – Kamień i Cegła; `vendor/matter.min.js` – Matter.js 0.19.0 (MIT), `vendor/fonts/` – czcionki (OFL)
 - `vendor/firebase-db.min.js` – Firebase JS SDK 11.10.0 (tylko baza danych, licencja Apache 2.0),
   zbudowany przez `tools/firebase-bundle` z wyłączonym zapisem „heartbeat” w przeglądarce
 - `vendor/chess.min.js` – chess.js 1.4.0 (licencja BSD 2-Clause), budowany przez `tools/chess-bundle`

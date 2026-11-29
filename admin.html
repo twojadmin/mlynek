@@ -139,10 +139,10 @@ a { color: var(--accent); }
 
   function refresh() {
     msg('panelMsg', 'Wczytywanie…');
-    // pokoje gier planszowych (rooms) i wyścigów (races) – klucze jako pełne ścieżki
-    return Promise.all([F.get(F.ref(db, 'rooms')), F.get(F.ref(db, 'races'))]).then(function (snaps) {
+    // pokoje gier planszowych (rooms), wyścigów (races) i oblężeń (siege) – klucze jako pełne ścieżki
+    return Promise.all([F.get(F.ref(db, 'rooms')), F.get(F.ref(db, 'races')), F.get(F.ref(db, 'siege'))]).then(function (snaps) {
       rooms = {};
-      ['rooms', 'races'].forEach(function (top, i) {
+      ['rooms', 'races', 'siege'].forEach(function (top, i) {
         var v = snaps[i].val() || {};
         Object.keys(v).forEach(function (k) { rooms[top + '/' + k] = v[k]; });
       });

@@ -1,0 +1,1583 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kamień i Cegła</title>
+<meta name="description" content="Oblężenie dwóch zamków z katapultami – we dwoje na jednym urządzeniu albo online przez link.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%2315131c'/%3E%3Cpath d='M18 86V40h10v10h10V40h10v10h10V40h10v10h10V40h10v46z' fill='%23c4473b'/%3E%3Ccircle cx='70' cy='22' r='10' fill='%23a19b92'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;padding:0}
+[hidden]:not([hidden=until-found i]){display:none!important}
+</style>
+<style>
+/* Layout: one-screen siege table — mirrored heraldic panels on top, the battlefield canvas below, touch pads on coarse pointers */
+:root{
+  color-scheme:dark;
+  --ink:#15131c; --panel:#211d2b; --line:#3b3448; --well:#0f0d14;
+  --parch:#eadcc0; --dim:#a69b86; --ember:#e98a3c; --gold:#d9b45a;
+  --west:#c4473b; --east:#4f86d1;
+  --display:'Grenze Gotisch', Georgia, 'Times New Roman', serif;
+  --body:'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+}
+html,body{height:100%}
+body{background:var(--ink);color:var(--parch);font-family:var(--body);font-size:15px;overflow:hidden}
+.app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding-inline:16px;padding-block:10px;max-width:1800px;margin:0 auto}
+.hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+.pl{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;display:grid;gap:6px;min-width:0}
+.pl header{display:flex;align-items:center;gap:8px}
+.pl.east header{flex-direction:row-reverse}
+.shield{width:18px;height:22px;clip-path:polygon(0 0,100% 0,100% 58%,50% 100%,0 58%);flex:none}
+.west .shield{background:var(--west)} .east .shield{background:var(--east)}
+h2{font-family:var(--display);font-weight:700;font-size:23px;margin:0;line-height:1;text-wrap:balance}
+.keys{margin-inline-start:auto;font-size:12px;color:var(--dim);letter-spacing:.05em;white-space:nowrap}
+.east .keys{margin-inline-start:0;margin-inline-end:auto}
+.lbl{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.lbl b{color:var(--parch);font-weight:500;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:8px;background:var(--well);border-radius:2px;overflow:hidden}
+.meter i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--west)}
+.east .meter i{left:auto;right:0;background:var(--east)}
+.meter.load i{background:var(--ember)}
+.meter.load.ready i{background:var(--gold)}
+.meter .thr{position:absolute;top:0;bottom:0;width:2px;background:var(--parch);opacity:.7;left:40%}
+.east .meter .thr{left:auto;right:40%}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.east .stats{justify-content:flex-end}
+.stats b{color:var(--parch);font-weight:500;font-variant-numeric:tabular-nums}
+.crew{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.east .crew{justify-content:flex-end}
+.crew b{color:var(--parch);font-weight:500;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
+.crew > span:last-of-type{margin-inline-start:8px}
+.step{width:24px;height:22px;padding:0;font:inherit;font-size:15px;line-height:1;color:var(--parch);background:var(--well);border:1px solid var(--line);border-radius:3px;cursor:pointer}
+.step:hover{border-color:var(--dim)}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.set label{display:grid;gap:4px;font-size:13px;color:var(--dim);min-width:0}
+.set .top{display:flex;justify-content:space-between;gap:8px}
+.set output{color:var(--parch);font-variant-numeric:tabular-nums}
+.set input{width:100%;accent-color:var(--ember);margin:0}
+.set small{font-size:12px;color:var(--dim);opacity:.85}
+.sum{font-size:13px;color:var(--dim);background:var(--well);border-radius:4px;padding:8px 10px;line-height:1.5}
+.sum b{color:var(--parch);font-weight:500;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-inline:4px}
+.wind{display:grid;justify-items:center;gap:2px}
+.wind small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.wind b{font-family:var(--display);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;gap:6px}
+.ghost{font:inherit;font-size:13px;color:var(--parch);background:transparent;border:1px solid var(--line);border-radius:4px;padding:4px 10px;cursor:pointer}
+.ghost:hover{border-color:var(--dim)}
+a.ghost{text-decoration:none;display:inline-flex;align-items:center}
+.ghost:disabled,.btn:disabled{opacity:.5;cursor:default}
+.dim{color:var(--dim)}
+.card a{color:var(--gold)}
+.onl{display:grid;gap:8px;background:var(--well);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:14px}
+.onl input{font:inherit;color:var(--parch);background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:4px 8px;width:9em;text-transform:lowercase}
+.onl small{line-height:1.45}
+.netst{display:flex;align-items:center;gap:8px}
+.led{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}
+.led.ok{background:#4fbf84}.led.wait{background:var(--gold);animation:blink 1s infinite}.led.err{background:var(--west)}
+@keyframes blink{50%{opacity:.3}}
+.lnk{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:var(--ink);padding:6px 8px;border-radius:4px}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage{flex:1;min-height:160px;position:relative;display:grid;place-items:center}
+canvas{display:block;border-radius:4px;max-width:100%}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(12,10,16,.64);padding:12px;box-sizing:border-box}
+.card{max-width:720px;max-height:100%;overflow:auto;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 26px;display:grid;gap:12px}
+.card h1{font-family:var(--display);font-weight:700;font-size:48px;line-height:1;margin:0;text-wrap:balance}
+.card p{margin:0;line-height:1.5;color:var(--parch);max-width:62ch}
+.card ul{margin:0;padding-inline-start:18px;line-height:1.5;color:var(--dim)}
+.card ul b{color:var(--parch);font-weight:500}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
+.ctl div{border-top:3px solid var(--west);background:var(--well);padding:8px 10px;border-radius:0 0 4px 4px;line-height:1.5}
+.ctl div+div{border-top-color:var(--east)}
+kbd{font-family:var(--body);font-size:12px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;color:var(--parch)}
+.btn{justify-self:start;font-family:var(--display);font-size:24px;font-weight:700;background:var(--ember);color:#1d1208;border:0;padding:6px 26px 8px;border-radius:4px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.pads{display:none;gap:12px;justify-content:space-between}
+@media (pointer:coarse){.pads{display:flex}}
+.pad{display:grid;grid-template-columns:repeat(5,44px);gap:6px}
+.pad button{height:44px;font:inherit;font-size:16px;color:var(--parch);background:var(--panel);border:1px solid var(--line);border-radius:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .fire{background:var(--ember);color:#1d1208;font-weight:700}
+@media (max-width:760px){
+  .hud{grid-template-columns:1fr 1fr;gap:8px}
+  .mid{grid-column:1/-1;order:3;flex-direction:row;gap:14px}
+  .keys{display:none}
+  h2{font-size:18px}
+  .card h1{font-size:36px}
+  .ctl,.set{grid-template-columns:1fr}
+  .pad{grid-template-columns:repeat(5,36px)}
+  .pad button{height:40px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hud">
+    <section class="pl west">
+      <header><span class="shield"></span><h2>Zamek Zachodni</h2><span class="keys">W S kąt · A D siła · Spacja · Q E ludzie</span></header>
+      <div class="lbl"><span>Mury</span><b id="i0">100%</b></div>
+      <div class="meter"><i id="ib0"></i><span class="thr"></span></div>
+      <div class="lbl"><span id="ll0">Ładowanie</span><b id="lt0">–</b></div>
+      <div class="meter load" id="lm0"><i id="lb0"></i></div>
+      <div class="stats"><span>Kąt <b id="a0">45°</b></span><span>Siła <b id="p0">70%</b></span><span>Pożary <b id="f0">0</b></span></div>
+      <div class="crew"><span>Katapulta</span><button class="step" type="button" data-crew="0" data-d="-1" aria-label="Mniej ludzi przy katapulcie">−</button><b id="c0">3</b><button class="step" type="button" data-crew="0" data-d="1" aria-label="Więcej ludzi przy katapulcie">+</button><span>Odbudowa <b id="bd0">3</b></span><kbd>Q E</kbd></div>
+    </section>
+    <div class="mid">
+      <div class="wind"><small>Wiatr</small><b id="wind">0 m/s</b></div>
+      <div class="tools"><a class="ghost" href="./">Gry</a><button class="ghost" id="pauseBtn" type="button">Pauza</button><button class="ghost" id="muteBtn" type="button">Dźwięk: wł.</button></div>
+    </div>
+    <section class="pl east">
+      <header><span class="shield"></span><h2>Zamek Wschodni</h2><span class="keys">↑ ↓ kąt · ← → siła · Enter · K L ludzie</span></header>
+      <div class="lbl"><span>Mury</span><b id="i1">100%</b></div>
+      <div class="meter"><i id="ib1"></i><span class="thr"></span></div>
+      <div class="lbl"><span id="ll1">Ładowanie</span><b id="lt1">–</b></div>
+      <div class="meter load" id="lm1"><i id="lb1"></i></div>
+      <div class="stats"><span>Kąt <b id="a1">45°</b></span><span>Siła <b id="p1">70%</b></span><span>Pożary <b id="f1">0</b></span></div>
+      <div class="crew"><span>Katapulta</span><button class="step" type="button" data-crew="1" data-d="-1" aria-label="Mniej ludzi przy katapulcie">−</button><b id="c1">3</b><button class="step" type="button" data-crew="1" data-d="1" aria-label="Więcej ludzi przy katapulcie">+</button><span>Odbudowa <b id="bd1">3</b></span><kbd>K L</kbd></div>
+    </section>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="game"></canvas>
+    <div class="ov" id="ov">
+      <div class="card" id="card">
+        <h1>Kamień i Cegła</h1>
+        <p>Wczytywanie pola bitwy…</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pads" id="pads">
+    <div class="pad"><button data-k="p0up" type="button">▲</button><button data-k="p0down" type="button">▼</button><button data-k="p0less" type="button">−</button><button data-k="p0more" type="button">+</button><button class="fire" data-f="0" type="button">Rzut</button></div>
+    <div class="pad"><button class="fire" data-f="1" type="button">Rzut</button><button data-k="p1more" type="button">+</button><button data-k="p1less" type="button">−</button><button data-k="p1down" type="button">▼</button><button data-k="p1up" type="button">▲</button></div>
+  </div>
+</div>
+
+<script src="vendor/matter.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="kamien-online.js?v=1"></script>
+<script>
+(() => {
+const { Engine, Composite, Bodies, Body, Events, Query, Sleeping, Vector } = Matter;
+const $ = id => document.getElementById(id);
+// online: role null = both players on this device, 'host' = West (runs the physics), 'guest' = East (draws the host's state)
+const ON = { role: null, net: null, me: 0, g: 0 };
+
+// ---------- constants ----------
+const W = 1800, H = 820, G = 740;           // world size, ground line
+const STEP = 1 / 60;
+const GRAV = 0.2778;                        // px/step² (Matter default gravity at 60 Hz)
+const LOSE = 0.40;
+// match settings, chosen on the start screen
+const cfg = { workers: 6, crew: 3, stone: 1, bricks: 1, stones: 4 };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('kic-cfg') || '{}')); } catch (e) { /* storage unavailable */ }
+// catapult crew: 3 people reload in 10 s, 1 person in 22 s, 6 people in 7 s; nobody at the catapult = no reloading
+const reloadTime = n => (n > 0 ? 4 + 18 / n : Infinity);
+const chargeTime = n => (n > 0 ? 5 + 30 / n : Infinity);
+const COL = { west: '#c4473b', east: '#4f86d1' };
+const TYPES = {
+  stone: { hp: 260, density: 0.004,  friction: 0.9,  burn: 2.2, fuel: 8,  ign: 0.02, rgb: [126, 121, 113], fireMul: 0.5 },
+  brick: { hp: 150, density: 0.0025, friction: 0.85, burn: 5,   fuel: 14, ign: 0.06, rgb: [160, 76, 54],   fireMul: 0.8 },
+  wood:  { hp: 100, density: 0.0009, friction: 0.7,  burn: 15,  fuel: 26, ign: 0.32, rgb: [122, 84, 48],   fireMul: 1.6 },
+};
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- engine ----------
+const engine = Engine.create({ enableSleeping: true, positionIterations: 10, velocityIterations: 8 });
+const world = engine.world;
+let ground, blocks = [], projs = [], castles = [], players = [], parts = [], clouds = [];
+let UID = 0;
+let T = 0, state = 'menu', endT = 0, loser = null, wind = 0, windTarget = 0, windT = 0, slotTick = 0, fireTick = 0;
+
+// ---------- sound ----------
+const SND = { ac: null, buf: null, on: true, last: {} };
+function sndInit() {
+  if (SND.ac) { if (SND.ac.resume) SND.ac.resume(); return; }
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const len = ac.sampleRate * 1.5, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    SND.ac = ac; SND.buf = buf;
+  } catch (e) { /* audio unavailable */ }
+}
+function snd(kind, vol = 1) {
+  const ac = SND.ac; if (!ac || !SND.on) return;
+  const now = ac.currentTime;
+  if (SND.last[kind] && now - SND.last[kind] < 0.045) return;
+  SND.last[kind] = now;
+  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  src.buffer = SND.buf;
+  let dur = 0.3;
+  if (kind === 'thud') { f.type = 'lowpass'; f.frequency.setValueAtTime(420, now); f.frequency.exponentialRampToValueAtTime(50, now + 0.5); dur = 0.6; }
+  else if (kind === 'crack') { f.type = 'bandpass'; f.frequency.value = rand(700, 1600); f.Q.value = 1.4; dur = 0.2; }
+  else if (kind === 'launch') { f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(260, now); f.frequency.exponentialRampToValueAtTime(1300, now + 0.4); dur = 0.45; }
+  else if (kind === 'splash') { f.type = 'highpass'; f.frequency.value = 1800; dur = 0.3; }
+  else if (kind === 'fire') { f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.7; dur = 0.5; }
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.002, 0.45 * clamp(vol, 0, 1.4)), now + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  src.connect(f); f.connect(g); g.connect(ac.destination);
+  src.start(now, Math.random() * 0.8, dur + 0.05);
+}
+
+// ---------- particles ----------
+function P(o) { if (parts.length < 2200) parts.push(o); }
+function dust(x, y, n, spread = 1, col = '150,135,115') {
+  for (let i = 0; i < n; i++) P({ k: 'smoke', x: x + rand(-8, 8), y: y + rand(-6, 6), vx: rand(-80, 80) * spread, vy: rand(-90, -10) * spread, life: rand(0.7, 1.6), max: 1.6, s: rand(5, 12), col });
+}
+function chips(x, y, rgb, n, power = 1) {
+  for (let i = 0; i < n; i++) P({ k: 'chip', x: x + rand(-10, 10), y: y + rand(-8, 8), vx: rand(-220, 220) * power, vy: rand(-380, -60) * power, life: rand(1, 2.2), max: 2.2, s: rand(2, 5), rot: rand(0, 6), vr: rand(-12, 12), col: `rgb(${rgb[0] + rand(-15, 15) | 0},${rgb[1] + rand(-10, 10) | 0},${rgb[2] | 0})`, g: 1000 });
+}
+
+// ---------- effects (particles + sound); a guest replays them from the host's events ----------
+const EV = []; let evId = 0;
+const FX = {
+  brk(x, y, type, w, h) { chips(x, y, TYPES[type].rgb, Math.min(18, 4 + (w * h) / 90 | 0)); dust(x, y, 6); snd('crack', 0.6); },
+  hit(x, y, E, first, bt, ign, dst, r) {
+    if (first) snd('thud', clamp(E / 700, 0.25, 1.3));
+    if (bt && TYPES[bt]) { if (ign) snd('fire', 0.6); chips(x, y, TYPES[bt].rgb, Math.min(14, 2 + E / 90 | 0), 0.8); }
+    if (dst) dust(x, y + r * 0.5, Math.min(12, 2 + E / 120 | 0), 0.8);
+  },
+  bump(x, y, d) { dust(x, y, 2, 0.5); snd('thud', clamp(d / 120, 0.08, 0.6)); },
+  launch(i) { snd('launch', 0.7); if (castles[i]) dust(castles[i].catX, G - 6, 5, 0.5); },
+  splash(hx, hy, bx, by, bw, bh) {
+    const tt = 0.32;
+    for (let i = 0; i < 16; i++) {
+      const tx = bx + rand(-bw / 3, bw / 3), ty = by + rand(-bh / 3, bh / 3);
+      P({ k: 'water', x: hx, y: hy, vx: (tx - hx) / tt + rand(-20, 20), vy: (ty - hy) / tt - 500 * tt + rand(-20, 20), life: rand(0.4, 0.7), max: 0.7, s: rand(1.5, 3), g: 1000 });
+    }
+    snd('splash', 0.5);
+  },
+  steam(x, y) { for (let i = 0; i < 8; i++) P({ k: 'steam', x: x + rand(-12, 12), y, vx: rand(-20, 20), vy: rand(-70, -30), life: rand(0.8, 1.5), max: 1.5, s: rand(6, 11) }); },
+  die(x, y) { dust(x, y, 4, 0.6); },
+  cathit(i) { const c = castles[i]; if (!c) return; chips(c.catX, G - 40, TYPES.wood.rgb, 14, 1); snd('crack', 1); },
+  place(x, y) { dust(x, y, 3, 0.4); },
+};
+function fx(name, ...a) {
+  FX[name](...a);
+  if (ON.role === 'host') {
+    EV.push([++evId, Math.round(T * 100) / 100, name, ...a.map(v => (typeof v === 'number' ? Math.round(v * 10) / 10 : v))]);
+    if (EV.length > 240) EV.splice(0, EV.length - 240);
+  }
+}
+
+// ---------- blocks ----------
+function makeBody(spec) {
+  const t = TYPES[spec.type];
+  const opts = { density: t.density, friction: t.friction, frictionStatic: 1.2, restitution: 0.02, sleepThreshold: 30 };
+  if (spec.kind === 'tri') return Bodies.trapezoid(spec.x, spec.base - spec.h / 3, spec.w, spec.h, 1, opts);
+  return Bodies.rectangle(spec.x, spec.y, spec.w, spec.h, opts);
+}
+function genCracks() {
+  const out = [];
+  for (let i = 0; i < 5; i++) {
+    const side = Math.random() * 4 | 0;
+    let x = side === 0 ? rand(-0.5, 0.5) : side === 1 ? 0.5 : side === 2 ? rand(-0.5, 0.5) : -0.5;
+    let y = side === 0 ? -0.5 : side === 1 ? rand(-0.5, 0.5) : side === 2 ? 0.5 : rand(-0.5, 0.5);
+    const pts = [[x, y]];
+    for (let j = 0; j < 3; j++) { x = clamp(x * 0.55 + rand(-0.2, 0.2), -0.48, 0.48); y = clamp(y * 0.55 + rand(-0.2, 0.2), -0.48, 0.48); pts.push([x, y]); }
+    out.push(pts);
+  }
+  return out;
+}
+function attach(b, spec, owner, slot) {
+  const t = TYPES[spec.type];
+  b.blk = { uid: ++UID, si: slot ? slot.i : -1, type: spec.type, kind: spec.kind, w: spec.w, h: spec.h, flag: spec.flag || null, hp: t.hp, maxHp: t.hp, owner, slot, fire: null, char: 0,
+    tone: rand(-12, 12), cracks: genCracks(), alpha: 1, rubbleT: 0, dead: false, fighters: 0 };
+  blocks.push(b);
+  Composite.add(world, b);
+  Sleeping.set(b, true);
+}
+function damageBlock(b, d) {
+  const k = b.blk; if (!k || k.dead || d <= 0) return;
+  k.hp -= d;
+  if (k.hp <= 0) k.dead = true;
+}
+function ignite(b, int) {
+  const k = b.blk; if (!k || k.dead) return;
+  if (k.fire) { k.fire.int = Math.max(k.fire.int, int); return; }
+  k.fire = { int, fuel: TYPES[k.type].fuel * rand(0.8, 1.2) };
+}
+function wakeNear(x, y, R) {
+  for (const o of blocks) if (o.isSleeping) {
+    const dx = o.position.x - x, dy = o.position.y - y;
+    if (dx * dx + dy * dy < R * R) Sleeping.set(o, false);
+  }
+}
+function removeBlock(b, withFx) {
+  const k = b.blk;
+  Composite.remove(world, b);
+  const i = blocks.indexOf(b); if (i >= 0) blocks.splice(i, 1);
+  if (k.slot && k.slot.block === b) k.slot.block = null;
+  if (withFx) {
+    fx('brk', b.position.x, b.position.y, k.type, k.w, k.h);
+    castles[k.owner].lost++;
+    // whatever rested on this block must now feel gravity
+    for (const o of blocks) if (o.isSleeping) {
+      const dx = Math.abs(o.position.x - b.position.x), dy = o.position.y - b.position.y;
+      if (dx < k.w / 2 + o.blk.w / 2 + 30 && dy < k.h + 10) Sleeping.set(o, false);
+    }
+  }
+}
+
+// ---------- castles ----------
+function addSlot(c, spec) {
+  const b = makeBody(spec);
+  if (spec.kind === 'tri') Body.setPosition(b, { x: spec.x, y: b.position.y + (spec.base - b.bounds.max.y) });
+  const s = { spec, c, pos: { x: b.position.x, y: b.position.y },
+    bounds: { min: { x: b.bounds.min.x, y: b.bounds.min.y }, max: { x: b.bounds.max.x, y: b.bounds.max.y } },
+    weight: spec.w * spec.h * (spec.kind === 'tri' ? 0.5 : 1), block: b, reserved: null };
+  s.i = c.slots.length;
+  c.slots.push(s);
+  attach(b, spec, c.id, s);
+}
+// castle blueprint: calls put(spec) for every block; brick and stone row counts come from the settings
+function layoutCastle(id, opt, put) {
+  const X = x => (id ? W - x : x);
+  const B = n => Math.max(2, Math.round(n * opt.bricks)), S = opt.stones;
+  const row = (type, x0, x1, yb, bh, bw, parity) => {
+    let x = x0, first = parity % 2 ? bw / 2 : bw;
+    while (x < x1 - 0.5) {
+      const w = Math.min(first, x1 - x);
+      put({ kind: 'rect', type, x: X(x + w / 2), y: yb - bh / 2, w, h: bh });
+      x += w; first = bw;
+    }
+  };
+  const rows = (type, x0, x1, yb, n, bh, bw, p0 = 0) => { for (let r = 0; r < n; r++) row(type, x0, x1, yb - r * bh, bh, bw, p0 + r); return yb - n * bh; };
+  const merlon = (x, base) => put({ kind: 'rect', type: 'brick', x: X(x + 8), y: base - 9, w: 16, h: 18 });
+
+  // rear tower with a shingled roof
+  let y = rows('stone', 90, 170, G, S, 30, 40);
+  y = rows('brick', 90, 170, y, B(10), 20, 40, S);
+  put({ kind: 'tri', type: 'wood', x: X(130), base: y, w: 100, h: 70, flag: 'small' });
+  // front tower with battlements
+  y = rows('stone', 450, 530, G, S, 30, 40);
+  y = rows('brick', 450, 530, y, B(9), 20, 40, S);
+  for (const mx of [450, 482, 514]) merlon(mx, y);
+  // curtain wall with a wooden gate, stone courses above the gate
+  const ws = Math.max(3, S - 1);
+  rows('stone', 170, 290, G, 2, 30, 40);
+  rows('wood', 290, 330, G, 2, 30, 40);
+  rows('stone', 330, 450, G, 2, 30, 40);
+  y = rows('stone', 170, 450, G - 60, ws - 2, 30, 40, 2);
+  y = rows('brick', 170, 450, y, B(4), 20, 40, ws);
+  for (const mx of [176, 214, 384, 420]) merlon(mx, y);
+  // keep on the wall, on a timber floor
+  put({ kind: 'rect', type: 'wood', x: X(310), y: y - 7, w: 140, h: 14 });
+  const ky = rows('brick', 250, 370, y - 14, B(7), 20, 40, 1);
+  put({ kind: 'tri', type: 'wood', x: X(310), base: ky, w: 150, h: 80, flag: 'big' });
+  // stone breastwork shielding the catapult
+  rows('stone', 690, 730, G, Math.min(3, S), 30, 40);
+}
+function countCastle(opt) {
+  const n = { stone: 0, brick: 0, wood: 0 };
+  layoutCastle(0, opt, s => n[s.type]++);
+  return n;
+}
+function castleGeom(id) {
+  const X = x => (id ? W - x : x);
+  return { id, dir: id ? -1 : 1, name: id ? 'Zamek Wschodni' : 'Zamek Zachodni', color: id ? COL.east : COL.west,
+    slots: [], workers: [], respawn: [], lost: 0, shots: 0, integrity: 1, catHitT: -99, crewTarget: cfg.crew,
+    wellX: X(34), pileX: X(70), catX: X(640),
+    xmin: Math.min(X(0), X(770)), xmax: Math.max(X(0), X(770)),
+    homeMin: Math.min(X(96), X(560)), homeMax: Math.max(X(96), X(560)) };
+}
+function buildCastle(id) {
+  const c = castleGeom(id);
+  layoutCastle(id, cfg, spec => addSlot(c, spec));
+  for (let i = 0; i < cfg.workers; i++) {
+    const w = makeWorker(c, rand(c.homeMin, c.homeMax));
+    if (i < cfg.crew) { w.role = 'crew'; w.x = crewSpot(c, i); w.state = 'crewing'; }
+    c.workers.push(w);
+  }
+  return c;
+}
+
+// ---------- workers ----------
+function makeWorker(c, x) {
+  return { c, x, climb: 0, ladder: 0, state: 'idle', t: 0, think: rand(0, 0.4), carry: null, target: null, slot: null, job: null,
+    alive: true, deadT: 0, face: c.dir, ph: rand(0, 6), idleX: null, thrown: false, role: 'build' };
+}
+// crew members line up behind the catapult, toward their own castle
+function crewSpot(c, i) { return c.catX - c.dir * (50 + i * 11); }
+// move people between catapult crew and builders until the crew matches the chosen number
+function balanceRoles(c) {
+  const alive = c.workers.filter(w => w.alive);
+  const crew = alive.filter(w => w.role === 'crew');
+  const want = Math.min(c.crewTarget, alive.length);
+  if (crew.length > want) crew[crew.length - 1].role = 'build';
+  else if (crew.length < want) {
+    const free = alive.filter(w => w.role === 'build');
+    // prefer someone standing idle on the ground, then whoever is closest to the catapult
+    free.sort((a, b) => (b.state === 'idle') - (a.state === 'idle') || Math.abs(a.x - c.catX) - Math.abs(b.x - c.catX));
+    if (free[0]) free[0].role = 'crew';
+  }
+}
+function crewAt(c) { return c.workers.filter(w => w.alive && w.state === 'crewing').length; }
+function slotFree(s) {
+  const m = 2.5, bb = { min: { x: s.bounds.min.x + m, y: s.bounds.min.y + m }, max: { x: s.bounds.max.x - m, y: s.bounds.max.y - m } };
+  if (Query.region(blocks, bb).length) return false;
+  if (Query.region(projs, bb).length) return false;
+  return true;
+}
+function supported(s) {
+  if (s.bounds.max.y >= G - 1) return true;
+  const y = s.bounds.max.y + 3, xs = [s.bounds.min.x + 5, (s.bounds.min.x + s.bounds.max.x) / 2, s.bounds.max.x - 5];
+  let n = 0;
+  for (const x of xs) if (Query.point(blocks, { x, y }).some(o => !o.blk.dead && o.speed < 0.5)) n++;
+  return n >= 2;
+}
+function pickSlot(c) {
+  const cand = c.slots.filter(s => !s.block && !s.reserved).sort((a, b) => b.bounds.max.y - a.bounds.max.y);
+  for (const s of cand) if (supported(s) && slotFree(s)) return s;
+  return null;
+}
+function pickFire(c, w) {
+  let best = null, bd = 1e9;
+  for (const b of blocks) {
+    const k = b.blk; if (!k.fire || k.dead) continue;
+    const x = b.position.x; if (x < c.xmin || x > c.xmax) continue;
+    if (k.fighters >= (k.fire.int > 0.6 ? 2 : 1)) continue;
+    const d = Math.abs(x - w.x) - k.fire.int * 200;
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best;
+}
+function walkTo(w, tx, h, sp = 60) {
+  const dx = tx - w.x;
+  if (Math.abs(dx) < 2) { w.x = tx; return true; }
+  w.face = Math.sign(dx);
+  w.x += Math.sign(dx) * Math.min(Math.abs(dx), sp * h);
+  w.ph += h * 13;
+  return false;
+}
+function releaseTask(w) {
+  if (w.target && w.target.blk) w.target.blk.fighters = Math.max(0, w.target.blk.fighters - 1);
+  if (w.slot && w.slot.reserved === w) w.slot.reserved = null;
+  w.target = null; w.slot = null; w.job = null;
+}
+function killWorker(w) {
+  if (!w.alive) return;
+  releaseTask(w);
+  w.alive = false; w.state = 'dead'; w.deadT = 0; w.fallY = G - w.climb; w.climb = 0; w.ladder = 0;
+  fx('die', w.x, w.fallY - 8);
+  w.c.respawn.push(T + 14);
+}
+function updateWorker(w, h) {
+  const c = w.c;
+  if (!w.alive) { w.deadT += h; return; }
+  const tgtOk = () => w.target && !w.target.blk.dead && blocks.includes(w.target) && w.target.blk.fire;
+  switch (w.state) {
+    case 'idle': {
+      if (w.role === 'crew') { w.carry = null; w.state = 'toCat'; break; }
+      w.think -= h;
+      if (w.think <= 0) {
+        w.think = 0.4;
+        const f = pickFire(c, w);
+        if (f) { w.target = f; f.blk.fighters++; w.job = 'fire'; if (w.carry && w.carry !== 'water') w.carry = null; w.state = w.carry === 'water' ? 'toTarget' : 'toWell'; break; }
+        const s = (state === 'play' || state === 'menu') ? pickSlot(c) : null;
+        if (s) { s.reserved = w; w.slot = s; w.job = 'build'; w.state = w.carry === s.spec.type ? 'toSlot' : 'toPile'; break; }
+        if (!w.idleX || Math.random() < 0.08) w.idleX = rand(c.homeMin, c.homeMax);
+      }
+      if (w.idleX != null) walkTo(w, w.idleX, h, 22);
+      break;
+    }
+    case 'toCat': {
+      if (w.role !== 'crew') { w.state = 'idle'; break; }
+      const i = c.workers.filter(o => o.alive && o.role === 'crew').indexOf(w);
+      if (walkTo(w, crewSpot(c, Math.max(0, i)), h, 66)) w.state = 'crewing';
+      break;
+    }
+    case 'crewing':
+      if (w.role !== 'crew') { w.state = 'idle'; w.think = 0; break; }
+      { const p = players[c.id]; if (p && (p.load < 1 || p.charge < 1)) w.ph += h * 6; }  // working the winch
+      w.face = c.dir;
+      break;
+    case 'toWell': if (!tgtOk()) { releaseTask(w); w.state = 'idle'; break; } if (walkTo(w, c.wellX, h)) { w.state = 'filling'; w.t = 0.8; } break;
+    case 'filling': w.t -= h; if (w.t <= 0) { w.carry = 'water'; w.state = 'toTarget'; } break;
+    case 'toTarget': if (!tgtOk()) { releaseTask(w); w.state = 'idle'; break; } if (walkTo(w, clamp(w.target.position.x, 4, W - 4), h, 66)) w.state = 'climbUp'; break;
+    case 'toPile': if (!w.slot || w.slot.block) { releaseTask(w); w.state = 'idle'; break; } if (walkTo(w, c.pileX, h)) { w.state = 'loading'; w.t = 1; } break;
+    case 'loading': w.t -= h; if (w.t <= 0) { w.carry = w.slot ? w.slot.spec.type : null; w.state = w.slot ? 'toSlot' : 'idle'; } break;
+    case 'toSlot': if (!w.slot || w.slot.block) { releaseTask(w); w.state = 'idle'; break; } if (walkTo(w, w.slot.pos.x, h, 55)) w.state = 'climbUp'; break;
+    case 'climbUp': {
+      let goal;
+      if (w.job === 'fire') { if (!tgtOk()) { releaseTask(w); w.state = 'climbDown'; break; } goal = Math.max(0, G - w.target.bounds.max.y - 2); w.x = lerp(w.x, clamp(w.target.position.x, 4, W - 4), 0.05); }
+      else { if (!w.slot || w.slot.block) { releaseTask(w); w.state = 'climbDown'; break; } goal = Math.max(0, G - w.slot.bounds.max.y); }
+      w.ladder = Math.max(w.ladder, goal);
+      if (w.climb < goal) { w.climb = Math.min(goal, w.climb + 48 * h); w.ph += h * 9; }
+      else { w.climb = goal; w.state = w.job === 'fire' ? 'throw' : 'place'; w.t = 0; w.thrown = false; }
+      break;
+    }
+    case 'throw': {
+      w.t += h;
+      if (!w.thrown && w.t > 0.3) {
+        w.thrown = true; w.carry = null;
+        if (tgtOk()) {
+          const b = w.target;
+          fx('splash', w.x, G - w.climb - 16, b.position.x, b.position.y, b.blk.w, b.blk.h);
+          b.blk.fire.int -= 0.6;
+          if (b.blk.fire.int <= 0.05) { b.blk.fire = null; fx('steam', b.position.x, b.position.y); }
+        }
+      }
+      if (w.t > 0.75) { releaseTask(w); w.state = 'climbDown'; }
+      break;
+    }
+    case 'place': {
+      w.t += h;
+      if (!w.slot || w.slot.block) { releaseTask(w); w.state = 'climbDown'; break; }
+      if (w.t > 1.3) {
+        const s = w.slot;
+        if (slotFree(s) && supported(s)) {
+          const b = makeBody(s.spec);
+          Body.setPosition(b, s.pos);
+          attach(b, s.spec, c.id, s);
+          s.block = b; w.carry = null;
+          fx('place', s.pos.x, s.pos.y);
+        }
+        releaseTask(w); w.state = 'climbDown';
+      }
+      break;
+    }
+    case 'climbDown':
+      w.climb = Math.max(0, w.climb - 60 * h); w.ph += h * 9;
+      if (w.climb <= 0) { w.ladder = 0; w.state = 'idle'; w.think = 0.1; }
+      break;
+  }
+}
+
+// ---------- projectiles ----------
+function chargeOf(p) { return p.charge; }
+function stoneRadius(ch) { return (11 + 13 * ch) * cfg.stone; }
+function launchParams(i) {
+  const p = players[i], c = castles[i], ch = chargeOf(p), r = stoneRadius(ch);
+  const sp = p.power * 23 * (1 - 0.15 * ch), a = p.angle * Math.PI / 180;
+  return { x: c.catX + c.dir * 10, y: G - 104, vx: c.dir * Math.cos(a) * sp, vy: -Math.sin(a) * sp, r, ch, fa: 0.022 / r };
+}
+function tryFire(i) {
+  if (state !== 'play') return;
+  const p = players[i];
+  if (p.load < 1) { p.denyT = T; return; }
+  const L = launchParams(i);
+  const b = Bodies.circle(L.x, L.y, L.r, { density: 0.006, friction: 0.6, frictionAir: L.fa, restitution: 0.12 });
+  b.proj = { uid: ++UID, owner: i, r: L.r, ch: L.ch, born: T, rest: 0, landed: false, fired: false, catHit: false, alpha: 1 };
+  Composite.add(world, b);
+  Body.setVelocity(b, { x: L.vx, y: L.vy });
+  projs.push(b);
+  p.load = 0; p.charge = 0; p.fireT = T; castles[i].shots++;
+  fx('launch', i);
+}
+function projectileHit(pr, other, vn) {
+  const q = pr.proj;
+  if (vn < 1.2 || other.proj) return;
+  const E = 0.5 * pr.mass * vn * vn, dmg = E * 0.55;
+  const x = pr.position.x, y = pr.position.y;
+  const first = !q.landed;
+  q.landed = true;
+  let ign = 0;
+  if (other.blk) {
+    damageBlock(other, dmg);
+    if (!q.fired && vn > 4) {
+      q.fired = true;
+      if (Math.random() < (0.15 + 0.45 * q.ch) * TYPES[other.blk.type].fireMul) { ignite(other, 0.35 + 0.3 * q.ch); ign = 1; }
+    }
+    const R = 36 + q.r * 3;
+    for (const o of blocks) {
+      if (o === other) continue;
+      const d = Math.hypot(o.position.x - x, o.position.y - y);
+      if (d < R) damageBlock(o, dmg * 0.5 * (1 - d / R));
+    }
+    wakeNear(x, y, 160 + q.r * 4);
+  }
+  fx('hit', x, y, E, first ? 1 : 0, other.blk ? other.blk.type : '', ign, vn > 3 ? 1 : 0, q.r);
+}
+Events.on(engine, 'collisionStart', e => {
+  for (const pair of e.pairs) {
+    const a = pair.bodyA.parent, b = pair.bodyB.parent;
+    const n = pair.collision.normal;
+    const vn = Math.abs((a.velocity.x - b.velocity.x) * n.x + (a.velocity.y - b.velocity.y) * n.y);
+    if (a.proj || b.proj) { projectileHit(a.proj ? a : b, a.proj ? b : a, vn); continue; }
+    if (vn > 2.5 && (a.blk || b.blk)) {
+      const mu = a.isStatic ? b.mass : b.isStatic ? a.mass : a.mass * b.mass / (a.mass + b.mass);
+      const d = 0.5 * mu * (vn - 2.5) * (vn - 2.5) * 0.5;
+      if (a.blk) damageBlock(a, d);
+      if (b.blk) damageBlock(b, d);
+      if (vn > 5) { const s = pair.collision.supports[0] || a.position; fx('bump', s.x, s.y, d); }
+    }
+  }
+});
+
+// ---------- game setup ----------
+function reset() {
+  Composite.clear(world, false);
+  blocks = []; projs = []; parts = [];
+  ground = Bodies.rectangle(W / 2, G + 40, W * 3, 80, { isStatic: true, friction: 1, frictionStatic: 1.5, label: 'ground' });
+  Composite.add(world, ground);
+  castles = [buildCastle(0), buildCastle(1)];
+  players = [0, 1].map(() => ({ angle: 45, power: 0.7, load: 0.6, charge: 0, fireT: -99, denyT: -99 }));
+  T = 0; wind = rand(-0.4, 0.4); windTarget = wind; windT = 0; loser = null;
+}
+
+// ---------- input ----------
+const keys = {};
+const PREVENT = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'NumpadEnter']);
+addEventListener('keydown', e => {
+  const inField = e.target && e.target.tagName === 'INPUT';
+  if (PREVENT.has(e.code) && !inField) e.preventDefault();
+  if (e.repeat) { keys[e.code] = true; return; }
+  keys[e.code] = true;
+  sndInit();
+  if (state === 'menu' || state === 'over') { if (ON.role || (e.target && e.target.tagName === 'BUTTON')) return; if (e.code === 'Enter' || (e.code === 'Space' && !inField)) start(); return; }
+  if (ON.role) {
+    // online: each player steers only their own castle, with either set of keys
+    if (e.code === 'KeyQ' || e.code === 'KeyK') shiftCrew(ON.me, -1);
+    if (e.code === 'KeyE' || e.code === 'KeyL') shiftCrew(ON.me, 1);
+    if (state === 'play' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter')) fireMine();
+    return;
+  }
+  if (e.code === 'KeyQ') shiftCrew(0, -1);
+  if (e.code === 'KeyE') shiftCrew(0, 1);
+  if (e.code === 'KeyK') shiftCrew(1, -1);
+  if (e.code === 'KeyL') shiftCrew(1, 1);
+  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
+  if (state !== 'play') return;
+  if (e.code === 'Space') tryFire(0);
+  if (e.code === 'Enter' || e.code === 'NumpadEnter') tryFire(1);
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+const vk = {};
+for (const btn of document.querySelectorAll('#pads button')) {
+  const k = btn.dataset.k, f = btn.dataset.f;
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); sndInit(); if (k) vk[k] = true; if (f != null) { if (ON.role) fireMine(); else tryFire(+f); } });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, () => { if (k) vk[k] = false; });
+}
+function ctrl(i) {
+  if (ON.role) {
+    if (i !== ON.me) return {};
+    const v = n => vk['p' + i + n];
+    return i === 0
+      ? { up: keys.KeyW || keys.ArrowUp || v('up'), down: keys.KeyS || keys.ArrowDown || v('down'), more: keys.KeyD || keys.ArrowRight || v('more'), less: keys.KeyA || keys.ArrowLeft || v('less') }
+      : { up: keys.KeyW || keys.ArrowUp || v('up'), down: keys.KeyS || keys.ArrowDown || v('down'), more: keys.KeyA || keys.ArrowLeft || v('more'), less: keys.KeyD || keys.ArrowRight || v('less') };
+  }
+  return i === 0
+    ? { up: keys.KeyW || vk.p0up, down: keys.KeyS || vk.p0down, more: keys.KeyD || vk.p0more, less: keys.KeyA || vk.p0less }
+    : { up: keys.ArrowUp || vk.p1up, down: keys.ArrowDown || vk.p1down, more: keys.ArrowLeft || vk.p1more, less: keys.ArrowRight || vk.p1less };
+}
+
+// ---------- simulation step ----------
+function step(h) {
+  if (state === 'play') {
+    for (let i = 0; i < 2; i++) {
+      if (ON.role === 'host' && i === 1) { applyRemote(); continue; }
+      const p = players[i], k = ctrl(i);
+      if (k.up) p.angle = Math.min(75, p.angle + 30 * h);
+      if (k.down) p.angle = Math.max(15, p.angle - 30 * h);
+      if (k.more) p.power = Math.min(1, p.power + 0.35 * h);
+      if (k.less) p.power = Math.max(0.3, p.power - 0.35 * h);
+    }
+  }
+  // reload and charge progress at the speed of the crew actually standing at the catapult
+  if (state === 'play' || state === 'ending') for (let i = 0; i < 2; i++) {
+    const p = players[i], n = crewAt(castles[i]);
+    if (T - castles[i].catHitT < 4) continue;          // repairs after a hit
+    if (p.load < 1) p.load = Math.min(1, p.load + h / reloadTime(n));
+    else p.charge = Math.min(1, p.charge + h / chargeTime(n));
+  }
+  // wind drifts toward a new target every ~20 s
+  windT -= h;
+  if (windT <= 0) { windT = rand(16, 26); windTarget = clamp(rand(-1, 1), -1, 1); }
+  wind = lerp(wind, windTarget, 0.25 * h);
+
+  // wind pushes on airborne stones in proportion to area / mass (lighter stones drift more)
+  for (const b of projs) if (!b.proj.landed) {
+    const a = wind * 0.35 / b.proj.r;
+    Body.applyForce(b, b.position, { x: b.mass * a / 277.8, y: 0 }); // force → px/step² at 60 Hz
+  }
+  Engine.update(engine, 1000 / 60);
+  T += h;
+
+  // remove destroyed / fallen blocks
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const b = blocks[i], k = b.blk;
+    if (k.dead) removeBlock(b, true);
+    else if (b.position.y > H + 100 || b.position.x < -150 || b.position.x > W + 150) removeBlock(b, false);
+  }
+
+  updateFires(h);
+
+  // projectile lifecycle, trails, hits on catapults and people
+  for (let i = projs.length - 1; i >= 0; i--) {
+    const b = projs[i], q = b.proj;
+    if (!q.landed) projTrail(b);
+    b.speed < 0.4 ? (q.rest += h) : (q.rest = 0);
+    if (!q.catHit && b.speed > 3) for (const c of castles) {
+      if (Math.abs(b.position.x - c.catX) < 45 + q.r && b.position.y > G - 80 - q.r) {
+        q.catHit = true; c.catHitT = T; players[c.id].load = 0; players[c.id].charge = 0;
+        fx('cathit', c.id);
+      }
+    }
+    if (q.rest > 2.5 || T - q.born > 14) q.alpha -= h * 0.8;
+    if (q.alpha <= 0 || b.position.y > H + 100 || b.position.x < -200 || b.position.x > W + 200) { Composite.remove(world, b); projs.splice(i, 1); }
+  }
+
+  // workers
+  for (const c of castles) {
+    for (const w of c.workers) {
+      if (!w.alive) continue;
+      const wx = w.x, wy = G - w.climb - 8;
+      for (const b of projs) if (b.speed > 1.5 && Math.hypot(b.position.x - wx, b.position.y - wy) < b.proj.r + 7) killWorker(w);
+      if (w.alive) for (const b of blocks) {
+        if (b.isSleeping || b.speed < 3) continue;
+        const bb = b.bounds;
+        if (wx > bb.min.x - 3 && wx < bb.max.x + 3 && wy > bb.min.y - 3 && wy < bb.max.y + 8) { killWorker(w); break; }
+      }
+    }
+    balanceRoles(c);
+    for (const w of c.workers) updateWorker(w, h);
+    c.workers = c.workers.filter(w => w.alive || w.deadT < 4);
+    while (c.respawn.length && c.respawn[0] <= T) { c.respawn.shift(); c.workers.push(makeWorker(c, c.wellX)); }
+  }
+
+  // slot bookkeeping, rubble, integrity
+  slotTick -= h;
+  if (slotTick <= 0) {
+    slotTick = 0.25;
+    for (const c of castles) {
+      let tot = 0, have = 0;
+      for (const s of c.slots) {
+        tot += s.weight;
+        const b = s.block; if (!b) continue;
+        const d = Math.hypot(b.position.x - s.pos.x, b.position.y - s.pos.y);
+        const tilt = Math.abs(((b.angle % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
+        if (d > 60 || ((d > 24 || tilt > 0.5) && b.speed < 0.3)) { s.block = null; b.blk.slot = null; b.blk.rubbleT = T; continue; }
+        have += s.weight * (0.4 + 0.6 * b.blk.hp / b.blk.maxHp);
+      }
+      c.integrity = have / tot;
+    }
+  }
+  for (let i = blocks.length - 1; i >= 0; i--) {
+    const b = blocks[i], k = b.blk;
+    if (!k.slot && k.rubbleT && T - k.rubbleT > 18) { k.alpha -= h * 0.5; if (k.alpha <= 0) removeBlock(b, false); }
+  }
+
+  if (state === 'play') {
+    for (const c of castles) if (c.integrity < LOSE && !loser) { loser = c; state = 'ending'; endT = T + 3; }
+  } else if (state === 'ending' && T > endT) showOver();
+
+  cosmetics(h);
+}
+
+// purely visual: particles, clouds, trails of flying stones (a guest runs these locally)
+function cosmetics(h) {
+  // particles
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life -= h;
+    if (p.life <= 0 || p.y > G + 30) { parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
+    if (p.g) p.vy += p.g * h;
+    if (p.k === 'flame') { p.vx += wind * 60 * h; p.vy -= 60 * h; p.vx *= 1 - 3 * h; }
+    if (p.k === 'smoke' || p.k === 'steam') { p.vx = lerp(p.vx, wind * 45, 0.8 * h); p.vy -= 12 * h; p.s += 8 * h; }
+    if (p.k === 'chip' && p.y > G - 2) { p.y = G - 2; p.vy *= -0.3; p.vx *= 0.6; }
+    if (p.rot != null) p.rot += p.vr * h;
+    p.x += p.vx * h; p.y += p.vy * h;
+  }
+  for (const cl of clouds) { cl.x += (wind * 30 + 3) * h * cl.z; if (cl.x > W + 200) cl.x = -200; if (cl.x < -200) cl.x = W + 200; }
+}
+function projTrail(b) {
+  const q = b.proj;
+  if (Math.random() < 0.6) P({ k: 'smoke', x: b.position.x, y: b.position.y, vx: rand(-10, 10), vy: rand(-10, 10), life: 0.7, max: 0.7, s: q.r * 0.5, col: '90,80,80' });
+  if (q.ch > 0.15 && Math.random() < q.ch) P({ k: 'flame', x: b.position.x + rand(-q.r, q.r) * 0.5, y: b.position.y + rand(-q.r, q.r) * 0.5, vx: -b.velocity.x * 10, vy: -b.velocity.y * 10 - 30, life: rand(0.2, 0.4), max: 0.4, s: q.r * rand(0.4, 0.7) });
+}
+function burnFx(b, h) {
+  const k = b.blk, f = k.fire, bw = k.w * 0.4, bh = k.h * 0.4;
+  if (Math.random() < f.int * h * 34) P({ k: 'flame', x: b.position.x + rand(-bw, bw), y: b.position.y + rand(-bh, bh), vx: rand(-15, 15), vy: rand(-60, -20), life: rand(0.35, 0.8), max: 0.8, s: rand(5, 11) * (0.5 + f.int) });
+  if (Math.random() < f.int * h * 5) P({ k: 'smoke', x: b.position.x, y: b.position.y - k.h / 2, vx: 0, vy: rand(-50, -25), life: rand(1.8, 3), max: 3, s: rand(8, 14), col: '45,40,45' });
+}
+
+function updateFires(h) {
+  fireTick += h;
+  const spread = fireTick >= 1; if (spread) fireTick -= 1;
+  for (const b of blocks) {
+    const k = b.blk, f = k.fire; if (!f) continue;
+    const t = TYPES[k.type];
+    if (f.fuel > 0) { f.int = Math.min(1, f.int + (k.type === 'wood' ? 0.22 : 0.08) * h); f.fuel -= h * f.int; }
+    else f.int -= 0.25 * h;
+    if (f.int <= 0) { k.fire = null; continue; }
+    damageBlock(b, t.burn * f.int * h);
+    k.char = Math.min(1, k.char + 0.04 * f.int * h);
+    burnFx(b, h);
+    if (spread && f.int > 0.45) {
+      for (const o of blocks) {
+        const ok = o.blk; if (o === b || ok.fire || ok.dead) continue;
+        const dx = Math.abs(o.position.x - b.position.x), dy = o.position.y - b.position.y;
+        if (dx < (k.w + ok.w) / 2 + 12 && Math.abs(dy) < (k.h + ok.h) / 2 + 14 && Math.random() < TYPES[ok.type].ign * f.int * (dy < 0 ? 1.7 : 1)) ignite(o, 0.15);
+      }
+    }
+  }
+}
+
+// ---------- rendering ----------
+const cvs = $('game'), ctx = cvs.getContext('2d');
+let scale = 1;
+function resize() {
+  const r = $('stage').getBoundingClientRect();
+  const s = Math.max(0.1, Math.min(r.width / W, r.height / H));
+  const cw = Math.floor(W * s), ch = Math.floor(H * s), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cvs.style.width = cw + 'px'; cvs.style.height = ch + 'px';
+  cvs.width = Math.max(1, Math.round(cw * dpr)); cvs.height = Math.max(1, Math.round(ch * dpr));
+  scale = cvs.width / W;
+}
+new ResizeObserver(resize).observe($('stage'));
+
+const bg = (() => {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, G);
+  sky.addColorStop(0, '#16152a'); sky.addColorStop(0.45, '#3a2f52'); sky.addColorStop(0.78, '#9b5552'); sky.addColorStop(1, '#e39a5d');
+  g.fillStyle = sky; g.fillRect(0, 0, W, G);
+  for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,240,220,${rand(0.15, 0.7)})`; const s = rand(0.8, 1.8); g.fillRect(rand(0, W), rand(0, G * 0.42), s, s); }
+  const sun = g.createRadialGradient(W / 2, G - 70, 0, W / 2, G - 70, 260);
+  sun.addColorStop(0, 'rgba(255,214,150,.95)'); sun.addColorStop(0.12, 'rgba(255,190,120,.8)'); sun.addColorStop(0.13, 'rgba(255,170,110,.35)'); sun.addColorStop(1, 'rgba(255,140,90,0)');
+  g.fillStyle = sun; g.fillRect(0, 0, W, G);
+  const hills = (base, amp, col, trees) => {
+    const ph = [rand(0, 6), rand(0, 6), rand(0, 6)];
+    const yAt = x => base - amp * (0.55 + 0.25 * Math.sin(x * 0.003 + ph[0]) + 0.15 * Math.sin(x * 0.009 + ph[1]) + 0.05 * Math.sin(x * 0.03 + ph[2]));
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, G);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, yAt(x));
+    g.lineTo(W, G); g.fill();
+    if (trees) for (let x = rand(0, 20); x < W; x += rand(8, 26)) { const y = yAt(x), th = rand(8, 18); g.beginPath(); g.moveTo(x - th * 0.3, y + 2); g.lineTo(x, y - th); g.lineTo(x + th * 0.3, y + 2); g.fill(); }
+  };
+  hills(G - 120, 90, '#5a3f5a', false);
+  hills(G - 60, 60, '#3a2d45', true);
+  hills(G - 18, 26, '#272033', true);
+  const earth = g.createLinearGradient(0, G, 0, H);
+  earth.addColorStop(0, '#3e3725'); earth.addColorStop(1, '#1b1711');
+  g.fillStyle = earth; g.fillRect(0, G, W, H - G);
+  g.fillStyle = '#4f5a2e'; g.fillRect(0, G - 2, W, 6);
+  for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${rand(60, 110) | 0},${rand(80, 120) | 0},${rand(30, 50) | 0},.8)`; const x = rand(0, W); g.fillRect(x, G - rand(2, 7), 1.2, rand(3, 7)); }
+  for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(0,0,0,${rand(0.1, 0.3)})`; g.beginPath(); g.ellipse(rand(0, W), rand(G + 8, H), rand(2, 6), rand(1, 3), 0, 0, 7); g.fill(); }
+  return c;
+})();
+for (let i = 0; i < 7; i++) clouds.push({ x: rand(0, W), y: rand(60, 300), s: rand(0.7, 1.5), z: rand(0.6, 1.2) });
+
+function rgbStr(rgb, t, ch, a = 1) {
+  const k = 1 - ch * 0.75;
+  return `rgba(${(rgb[0] + t) * k | 0},${(rgb[1] + t) * k | 0},${(rgb[2] + t * 0.8) * k | 0},${a})`;
+}
+function drawBlock(b) {
+  const k = b.blk, t = TYPES[k.type];
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, k.alpha);
+  ctx.translate(b.position.x, b.position.y);
+  ctx.rotate(b.angle);
+  if (k.kind === 'tri') {
+    const ca = Math.cos(-b.angle), sa = Math.sin(-b.angle);
+    const vs = b.vertices.map(v => { const x = v.x - b.position.x, y = v.y - b.position.y; return [x * ca - y * sa, x * sa + y * ca]; });
+    ctx.beginPath(); vs.forEach((v, i) => (i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1]))); ctx.closePath();
+    ctx.fillStyle = rgbStr([96, 58, 40], k.tone, k.char); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(20,12,8,.45)'; ctx.lineWidth = 1;
+    const top = Math.min(...vs.map(v => v[1])), bot = Math.max(...vs.map(v => v[1]));
+    for (let y = top + 7, r = 0; y < bot; y += 7, r++) {
+      ctx.beginPath(); ctx.moveTo(-k.w, y); ctx.lineTo(k.w, y); ctx.stroke();
+      for (let x = -k.w / 2 + (r % 2) * 5; x < k.w / 2; x += 10) { ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x, y); ctx.stroke(); }
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(18,10,6,.8)'; ctx.lineWidth = 1.4; ctx.stroke();
+    if (k.flag) {
+      const apex = vs.reduce((m, v) => (v[1] < m[1] ? v : m));
+      const ph = (k.flag === 'big' ? 46 : 30), fw = k.flag === 'big' ? 30 : 18, fh = k.flag === 'big' ? 18 : 10;
+      ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(apex[0], apex[1]); ctx.lineTo(apex[0], apex[1] - ph); ctx.stroke();
+      const dir = castles[k.owner].dir, wv = Math.sin(T * 5 + k.owner) * 3;
+      ctx.fillStyle = castles[k.owner].color;
+      ctx.beginPath(); ctx.moveTo(apex[0], apex[1] - ph);
+      ctx.quadraticCurveTo(apex[0] + dir * fw * 0.5, apex[1] - ph + wv, apex[0] + dir * fw, apex[1] - ph + 2);
+      ctx.lineTo(apex[0] + dir * fw * 0.8, apex[1] - ph + fh * 0.5 + wv * 0.5);
+      ctx.lineTo(apex[0] + dir * fw, apex[1] - ph + fh);
+      ctx.quadraticCurveTo(apex[0] + dir * fw * 0.5, apex[1] - ph + fh + wv, apex[0], apex[1] - ph + fh);
+      ctx.fill();
+    }
+  } else {
+    const w = k.w, h = k.h, hw = w / 2, hh = h / 2;
+    ctx.fillStyle = rgbStr(t.rgb, k.tone, k.char); ctx.fillRect(-hw, -hh, w, h);
+    if (k.type === 'stone') {
+      ctx.fillStyle = 'rgba(255,236,210,.13)'; ctx.fillRect(-hw, -hh, w, 3); ctx.fillRect(-hw, -hh, 3, h);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(-hw, hh - 4, w, 4); ctx.fillRect(hw - 3, -hh, 3, h);
+    } else if (k.type === 'brick') {
+      ctx.strokeStyle = 'rgba(214,196,170,.45)'; ctx.lineWidth = 1;
+      const courses = Math.max(1, Math.round(h / 10)), chh = h / courses;
+      for (let i = 0; i < courses; i++) {
+        const y0 = -hh + i * chh;
+        if (i) { ctx.beginPath(); ctx.moveTo(-hw, y0); ctx.lineTo(hw, y0); ctx.stroke(); }
+        for (let x = -hw + (i % 2 ? 10 : 20); x < hw - 1; x += 20) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + chh); ctx.stroke(); }
+      }
+      ctx.fillStyle = 'rgba(255,220,190,.1)'; ctx.fillRect(-hw, -hh, w, 2);
+    } else {
+      ctx.strokeStyle = 'rgba(30,18,8,.5)'; ctx.lineWidth = 1;
+      if (w > h) for (let y = -hh + 5; y < hh; y += 5) { ctx.beginPath(); ctx.moveTo(-hw, y); ctx.lineTo(hw, y); ctx.stroke(); }
+      else for (let x = -hw + 7.5; x < hw; x += 7.5) { ctx.beginPath(); ctx.moveTo(x, -hh); ctx.lineTo(x, hh); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(20,20,22,.8)';
+      if (h >= 28) { ctx.fillRect(-hw + 2, -6, w - 4, 3); ctx.fillRect(-hw + 2, 6, w - 4, 3); }
+    }
+    const dmg = 1 - k.hp / k.maxHp;
+    if (dmg > 0.2) {
+      const n = Math.min(k.cracks.length, Math.ceil((dmg - 0.2) * 8));
+      ctx.strokeStyle = 'rgba(15,10,8,.85)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i < n; i++) { ctx.beginPath(); k.cracks[i].forEach((p, j) => (j ? ctx.lineTo(p[0] * w, p[1] * h) : ctx.moveTo(p[0] * w, p[1] * h))); ctx.stroke(); }
+    }
+    ctx.strokeStyle = 'rgba(18,12,10,.7)'; ctx.lineWidth = 1.2; ctx.strokeRect(-hw + 0.6, -hh + 0.6, w - 1.2, h - 1.2);
+    if (k.fire) { ctx.fillStyle = `rgba(255,120,30,${0.28 * k.fire.int})`; ctx.fillRect(-hw, -hh, w, h); }
+  }
+  ctx.restore();
+}
+
+function drawProps(c) {
+  // well
+  const x = c.wellX;
+  ctx.fillStyle = '#6d6a64'; ctx.fillRect(x - 16, G - 22, 32, 22);
+  ctx.strokeStyle = 'rgba(20,16,14,.7)'; ctx.lineWidth = 1; ctx.strokeRect(x - 16, G - 22, 32, 22);
+  ctx.beginPath(); ctx.moveTo(x - 16, G - 11); ctx.lineTo(x + 16, G - 11); ctx.stroke();
+  ctx.strokeStyle = '#4a3220'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 13, G - 22); ctx.lineTo(x - 13, G - 52); ctx.moveTo(x + 13, G - 22); ctx.lineTo(x + 13, G - 52); ctx.stroke();
+  ctx.fillStyle = '#5b3a24'; ctx.beginPath(); ctx.moveTo(x - 22, G - 50); ctx.lineTo(x, G - 66); ctx.lineTo(x + 22, G - 50); ctx.fill();
+  ctx.strokeStyle = '#2a1d12'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, G - 50); ctx.lineTo(x, G - 30); ctx.stroke();
+  // brick pile
+  const px = c.pileX;
+  for (let r = 0; r < 4; r++) for (let i = 0; i < 4 - r; i++) {
+    ctx.fillStyle = (i + r) % 2 ? 'rgb(150,72,52)' : 'rgb(118,114,108)';
+    ctx.fillRect(px - 18 + i * 9 + r * 4.5, G - 7 - r * 7, 9, 7);
+    ctx.strokeStyle = 'rgba(20,12,10,.6)'; ctx.strokeRect(px - 18 + i * 9 + r * 4.5, G - 7 - r * 7, 9, 7);
+  }
+}
+
+function armAngle(p) {
+  const since = T - p.fireT;
+  if (since < 0.18) return -15 + 115 * (since / 0.18);
+  if (since < 1) return 100;
+  return 100 - 115 * p.load;
+}
+function drawCatapult(c, p) {
+  const stunned = T - c.catHitT < 4, ready = p.load >= 1;
+  ctx.save(); ctx.translate(c.catX, G); ctx.scale(c.dir, 1);
+  const wood = '#6b4a2b', dark = '#3b2716';
+  // frame
+  ctx.strokeStyle = wood; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-22, -20); ctx.lineTo(0, -46); ctx.lineTo(22, -20); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(18, -20); ctx.lineTo(16, -84); ctx.stroke();
+  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(8, -84); ctx.lineTo(24, -84); ctx.stroke();
+  ctx.fillStyle = wood; ctx.fillRect(-42, -26, 84, 9);
+  ctx.strokeStyle = dark; ctx.lineWidth = 1; ctx.strokeRect(-42, -26, 84, 9);
+  // arm
+  const a = armAngle(p) * Math.PI / 180, ux = -Math.cos(a), uy = -Math.sin(a);
+  const tip = [ux * 62, -46 + uy * 62];
+  ctx.strokeStyle = '#7d5833'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-ux * 10, -46 - uy * 10); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
+  ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(tip[0], tip[1], 6, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2b2b30'; ctx.beginPath(); ctx.arc(0, -46, 4, 0, 7); ctx.fill();
+  // torsion rope bundle and winch
+  ctx.fillStyle = '#a58a5c'; ctx.fillRect(-6, -50, 12, 8);
+  ctx.strokeStyle = '#a58a5c'; ctx.lineWidth = 1;
+  if (!ready && T - p.fireT > 1) { ctx.beginPath(); ctx.moveTo(tip[0], tip[1]); ctx.lineTo(-38, -24); ctx.stroke(); }
+  // stone ready in the cup, sized by the current charge
+  if (ready && state !== 'menu') {
+    const r = stoneRadius(chargeOf(p));
+    drawStone(tip[0], tip[1] - r * 0.6, r, chargeOf(p), 1);
+  }
+  // wheels
+  for (const wx of [-28, 28]) {
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(wx, -11, 11, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(wx, -11, 8, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wx - 8, -11); ctx.lineTo(wx + 8, -11); ctx.moveTo(wx, -19); ctx.lineTo(wx, -3); ctx.stroke();
+  }
+  ctx.restore();
+  if (stunned && Math.random() < 0.3) P({ k: 'smoke', x: c.catX + rand(-20, 20), y: G - 40, vx: 0, vy: -30, life: 1, max: 1, s: 6, col: '80,70,70' });
+}
+function drawStone(x, y, r, ch, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  g.addColorStop(0, '#a19b92'); g.addColorStop(1, '#4b4741');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (ch > 0.15) { ctx.fillStyle = `rgba(20,14,10,${0.25 + ch * 0.4})`; ctx.beginPath(); ctx.arc(x + r * 0.15, y + r * 0.2, r * 0.75, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function drawPreview(i) {
+  const p = players[i], ready = p.load >= 1;
+  const L = launchParams(i);
+  let x = L.x, y = L.y, vx = L.vx, vy = L.vy;
+  ctx.fillStyle = castles[i].color;
+  ctx.globalAlpha = ready ? 0.9 : 0.35;
+  for (let s = 1; s <= 54; s++) {
+    vx *= 1 - L.fa; vy = vy * (1 - L.fa) + GRAV;
+    x += vx; y += vy;
+    if (s % 3 === 0) { ctx.beginPath(); ctx.arc(x, y, ready ? 2.6 : 2, 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawWorker(w) {
+  const col = w.c.color, x = w.x;
+  if (!w.alive) {
+    ctx.save(); ctx.globalAlpha = clamp(1 - (w.deadT - 2.5) / 1.5, 0, 1);
+    ctx.fillStyle = col; ctx.fillRect(x - 7, G - 4, 10, 4);
+    ctx.fillStyle = '#d9b48c'; ctx.beginPath(); ctx.arc(x + 6, G - 3, 2.6, 0, 7); ctx.fill();
+    ctx.restore(); return;
+  }
+  const feet = G - w.climb, climbing = w.ladder > 0;
+  if (climbing) {
+    const top = G - w.ladder - 18;
+    ctx.strokeStyle = '#8b6a3e'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x - 5, G); ctx.lineTo(x - 5, top); ctx.moveTo(x + 5, G); ctx.lineTo(x + 5, top); ctx.stroke();
+    ctx.lineWidth = 1; ctx.beginPath(); for (let y = G - 4; y > top; y -= 6) { ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); } ctx.stroke();
+  }
+  const sw = Math.sin(w.ph) * (climbing ? 2 : 3);
+  ctx.strokeStyle = '#2b2219'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  ctx.beginPath();
+  if (climbing) { ctx.moveTo(x - 2, feet - 7); ctx.lineTo(x - 2, feet - sw * 0.6); ctx.moveTo(x + 2, feet - 7); ctx.lineTo(x + 2, feet + sw * 0.6 - 1); }
+  else { ctx.moveTo(x, feet - 7); ctx.lineTo(x - sw, feet); ctx.moveTo(x, feet - 7); ctx.lineTo(x + sw, feet); }
+  ctx.stroke();
+  ctx.fillStyle = col; ctx.fillRect(x - 3, feet - 14, 6, 8);
+  ctx.fillStyle = '#d9b48c'; ctx.beginPath(); ctx.arc(x, feet - 16.5, 2.7, 0, 7); ctx.fill();
+  ctx.fillStyle = '#5a4630'; ctx.fillRect(x - 3, feet - 19.5, 6, 2);
+  const f = w.face;
+  ctx.strokeStyle = '#d9b48c'; ctx.lineWidth = 1.5;
+  if (w.carry === 'water' || (w.state === 'throw' && !w.thrown)) {
+    ctx.beginPath(); ctx.moveTo(x, feet - 12); ctx.lineTo(x + f * 5, feet - 9); ctx.stroke();
+    ctx.fillStyle = '#6d6a64'; ctx.fillRect(x + f * 5 - 2.5, feet - 10, 5, 5);
+    ctx.fillStyle = '#5aa0d8'; ctx.fillRect(x + f * 5 - 2, feet - 10, 4, 1.5);
+  } else if (w.carry) {
+    ctx.beginPath(); ctx.moveTo(x - 2, feet - 13); ctx.lineTo(x - 3, feet - 21); ctx.moveTo(x + 2, feet - 13); ctx.lineTo(x + 3, feet - 21); ctx.stroke();
+    ctx.fillStyle = rgbStr(TYPES[w.carry].rgb, 0, 0); ctx.fillRect(x - 5, feet - 25, 10, 5);
+    ctx.strokeStyle = 'rgba(20,12,10,.7)'; ctx.lineWidth = 0.8; ctx.strokeRect(x - 5, feet - 25, 10, 5);
+  } else if (w.state === 'place') {
+    ctx.beginPath(); ctx.moveTo(x, feet - 13); ctx.lineTo(x, feet - 22); ctx.stroke();
+  }
+}
+function drawParticles() {
+  for (const p of parts) {
+    const a = clamp(p.life / p.max, 0, 1);
+    if (p.k === 'smoke') { ctx.fillStyle = `rgba(${p.col},${a * 0.35})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); }
+    else if (p.k === 'steam') { ctx.fillStyle = `rgba(225,230,235,${a * 0.4})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); }
+    else if (p.k === 'chip') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, a * 2); ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.7); ctx.restore(); }
+    else if (p.k === 'water') { ctx.fillStyle = `rgba(120,185,240,${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 7); ctx.fill(); }
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const p of parts) if (p.k === 'flame') {
+    const a = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = `rgba(255,${90 + a * 120 | 0},${20 + a * 40 | 0},${a * 0.55})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (0.4 + a * 0.6), 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawClouds() {
+  for (const c of clouds) {
+    ctx.fillStyle = 'rgba(70,52,78,.45)';
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.ellipse(c.x + (i - 1.5) * 34 * c.s, c.y + (i % 2) * 6, 46 * c.s, 15 * c.s, 0, 0, 7); ctx.fill(); }
+  }
+}
+function draw() {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.drawImage(bg, 0, 0);
+  drawClouds();
+  for (const c of castles) drawProps(c);
+  for (const b of blocks) drawBlock(b);
+  for (const c of castles) drawCatapult(c, players[c.id]);
+  for (const c of castles) for (const w of c.workers) drawWorker(w);
+  for (const b of projs) drawStone(b.position.x, b.position.y, b.proj.r, b.proj.ch, Math.max(0, b.proj.alpha));
+  drawParticles();
+  if (state === 'play') { drawPreview(0); drawPreview(1); }
+}
+
+// ---------- HUD ----------
+const cache = {};
+function setT(id, v) { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } }
+function setW(id, v) { const s = (v * 100).toFixed(1) + '%'; if (cache[id] !== s) { cache[id] = s; $(id).style.width = s; } }
+const fmt = v => v.toFixed(1).replace('.', ',');
+const kgOf = r => Math.round(25 * (r / 11) ** 2);
+function hud() {
+  if (!players.length) return;
+  for (let i = 0; i < 2; i++) {
+    const p = players[i], c = castles[i];
+    setT('i' + i, Math.round(c.integrity * 100) + '%'); setW('ib' + i, c.integrity);
+    setT('a' + i, Math.round(p.angle) + '°'); setT('p' + i, Math.round(p.power * 100) + '%');
+    const alive = c.workers.filter(w => w.alive), crew = alive.filter(w => w.role === 'crew').length;
+    setT('c' + i, String(crew)); setT('bd' + i, String(alive.length - crew));
+    setT('f' + i, String(blocks.filter(b => b.blk.fire && b.position.x > c.xmin && b.position.x < c.xmax).length));
+    const ready = p.load >= 1, lm = $('lm' + i), n = crewAt(c);
+    if (ready !== cache['r' + i]) { cache['r' + i] = ready; lm.classList.toggle('ready', ready); }
+    if (state === 'menu') { setT('ll' + i, 'Katapulta'); setT('lt' + i, 'czeka'); setW('lb' + i, 0); continue; }
+    if (!ready) {
+      const repair = T - c.catHitT < 4;
+      setT('ll' + i, repair ? 'Naprawa katapulty' : n ? `Ładowanie · ${n} przy kole` : 'Brak obsługi katapulty');
+      setT('lt' + i, n && !repair ? fmt((1 - p.load) * reloadTime(n)) + ' s' : '–'); setW('lb' + i, p.load);
+    } else {
+      const ch = p.charge;
+      const tier = ch >= 1 ? 'głaz' : ch > 0.66 ? 'duży kamień' : ch > 0.33 ? 'średni kamień' : 'mały kamień';
+      setT('ll' + i, 'Gotowe · ' + tier); setT('lt' + i, kgOf(stoneRadius(ch)) + ' kg'); setW('lb' + i, Math.max(0.03, ch));
+    }
+  }
+  const ms = Math.round(Math.abs(wind) * 9);
+  setT('wind', ms === 0 ? 'cisza' : (wind < 0 ? '← ' : '') + ms + ' m/s' + (wind > 0 ? ' →' : ''));
+}
+function shiftCrew(i, d) {
+  if (state !== 'play' && state !== 'paused') return;
+  if (ON.role && i !== ON.me) return;
+  if (ON.role === 'guest') {
+    const alive = castles[1].workers.filter(w => w.alive).length;
+    gst.crew = clamp(Math.min(gst.crew, alive) + d, 0, alive);
+    castles[1].crewTarget = gst.crew;
+    guestSendInput(true);
+    return;
+  }
+  const c = castles[i], alive = c.workers.filter(w => w.alive).length;
+  c.crewTarget = clamp(Math.min(c.crewTarget, alive) + d, 0, alive);
+}
+for (const b of document.querySelectorAll('[data-crew]')) b.addEventListener('click', () => { shiftCrew(+b.dataset.crew, +b.dataset.d); b.blur(); });
+
+// ---------- flow ----------
+const ov = $('ov'), card = $('card');
+const SETTINGS = [
+  { id: 'workers', label: 'Ludziki w każdym zamku', min: 2, max: 12, step: 1, fmt: v => String(v) },
+  { id: 'crew', label: 'Na start przy katapulcie', min: 0, max: 12, step: 1, fmt: v => `${v} · przeładowanie ${v ? Math.round(reloadTime(v)) + ' s' : 'stoi'}` },
+  { id: 'stone', label: 'Wielkość kamieni', min: 0.7, max: 1.5, step: 0.1, fmt: v => `${kgOf(11 * v)}–${kgOf(24 * v)} kg` },
+  { id: 'bricks', label: 'Cegły (wysokość murów i baszt)', min: 0.5, max: 1.5, step: 0.1, fmt: v => Math.round(v * 100) + '%' },
+  { id: 'stones', label: 'Kamienie (warstwy fundamentu)', min: 2, max: 6, step: 1, fmt: v => v + (v < 5 ? ' warstwy' : ' warstw') },
+];
+function showMenu() {
+  state = 'menu';
+  card.innerHTML = `<h1>Kamień i Cegła</h1>
+    <p>Dwa zamki stoją naprzeciw siebie. Katapulta strzela, gdy obsługa ją naciągnie: im więcej ludzi przy kole, tym szybciej. Kto poczeka po naładowaniu, dostanie cięższy kamień oblany smołą, który burzy więcej i łatwiej wznieca pożar. Reszta ludzi gasi ogień i łata wyrwy, a podział możesz zmieniać w trakcie bitwy.</p>
+    <div class="set">${SETTINGS.map(o => `<label for="s-${o.id}"><span class="top"><span>${o.label}</span><output id="o-${o.id}"></output></span>
+      <input type="range" id="s-${o.id}" min="${o.min}" max="${o.max}" step="${o.step}" value="${cfg[o.id]}"></label>`).join('')}
+      <div class="sum" id="sum"></div></div>
+    <div class="ctl">
+      <div><b>Zachód</b><br><kbd>W</kbd> <kbd>S</kbd> kąt · <kbd>A</kbd> <kbd>D</kbd> siła · <kbd>Spacja</kbd> strzał<br><kbd>Q</kbd> <kbd>E</kbd> ludzie od katapulty / do katapulty</div>
+      <div><b>Wschód</b><br><kbd>↑</kbd> <kbd>↓</kbd> kąt · <kbd>←</kbd> <kbd>→</kbd> siła · <kbd>Enter</kbd> strzał<br><kbd>K</kbd> <kbd>L</kbd> ludzie od katapulty / do katapulty</div>
+    </div>
+    <p style="color:var(--dim);font-size:13px">Wygrywa ten, kto zbije mury przeciwnika poniżej 40%. Ludzi przy katapulcie może trafić kamień, a ludzi na drabinach spadający gruz.</p>
+    ${onlineBox()}
+    <button class="btn" id="startBtn" type="button">Do boju</button>`;
+  const sync = () => {
+    for (const o of SETTINGS) cfg[o.id] = +$('s-' + o.id).value;
+    $('s-crew').max = cfg.workers;
+    cfg.crew = Math.min(cfg.crew, cfg.workers); $('s-crew').value = cfg.crew;
+    for (const o of SETTINGS) $('o-' + o.id).textContent = o.fmt(cfg[o.id]);
+    const n = countCastle(cfg);
+    $('sum').innerHTML = `W każdym zamku: <b>${n.brick}</b> cegieł, <b>${n.stone}</b> kamieni, <b>${n.wood}</b> drewnianych elementów. Do odbudowy zostaje <b>${cfg.workers - cfg.crew}</b> ${cfg.workers - cfg.crew === 1 ? 'ludzik' : 'ludzików'}.`;
+    try { localStorage.setItem('kic-cfg', JSON.stringify(cfg)); } catch (e) { /* storage unavailable */ }
+  };
+  for (const o of SETTINGS) $('s-' + o.id).addEventListener('input', () => { sync(); if (o.id !== 'crew' && o.id !== 'stone') preview(); });
+  sync();
+  $('startBtn').onclick = () => (ON.role === 'host' ? hostStartMatch() : start());
+  wireOnlineBox();
+  if (ON.role === 'host' && ON.net) ON.net.clearLive();
+  ov.hidden = false;
+}
+// rebuild the idle castles behind the menu so settings show up on the battlefield
+let previewT = 0;
+function preview() { clearTimeout(previewT); previewT = setTimeout(() => { if (state === 'menu') reset(); }, 120); }
+function start() {
+  sndInit();
+  reset();
+  state = 'play';
+  holdOn = false;
+  ov.hidden = true;
+  updateHold();
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+function togglePause() {
+  if (ON.role) return; // online: no pause
+  if (state === 'play') {
+    state = 'paused';
+    card.innerHTML = '<h1>Pauza</h1><p>Katapulty czekają. Naciśnij P albo Esc, żeby wrócić do oblężenia.</p><div class="row"><button class="btn" type="button" id="resumeBtn">Wznów</button><button class="ghost" type="button" id="menuBtn">Zakończ i zmień ustawienia</button></div>';
+    $('resumeBtn').onclick = togglePause;
+    $('menuBtn').onclick = () => { reset(); showMenu(); };
+    ov.hidden = false;
+  } else if (state === 'paused') { state = 'play'; ov.hidden = true; }
+}
+const rzuty = n => n + (n === 1 ? ' rzut' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' rzuty' : ' rzutów');
+function showOver() {
+  state = 'over';
+  const win = castles[1 - loser.id];
+  card.innerHTML = `<h1>${loser.name} upada</h1>
+    <p>Zwycięża <b style="color:${win.color}">${win.name}</b>. Mury pokonanego zamku spadły do ${Math.round(loser.integrity * 100)}%.</p>
+    <ul><li><b>${castles[0].name}:</b> ${rzuty(castles[0].shots)}, stracone bloki: ${castles[0].lost}</li>
+    <li><b>${castles[1].name}:</b> ${rzuty(castles[1].shots)}, stracone bloki: ${castles[1].lost}</li></ul>
+    ${ON.role === 'guest'
+      ? '<p style="color:var(--dim)">Rewanż rozpoczyna gospodarz – gra ruszy sama.</p><div class="row"><button class="ghost" type="button" id="leaveBtn">Wyjdź z pokoju</button></div>'
+      : '<div class="row"><button class="btn" type="button" id="againBtn">Rewanż</button><button class="ghost" type="button" id="menuBtn">Zmień ustawienia</button></div>'}`;
+  if (ON.role === 'guest') $('leaveBtn').onclick = () => leaveRoom();
+  else {
+    $('againBtn').onclick = () => (ON.role === 'host' ? hostStartMatch() : start());
+    $('menuBtn').onclick = () => { reset(); showMenu(); };
+  }
+  ov.hidden = false;
+}
+$('pauseBtn').onclick = () => { if (state === 'play' || state === 'paused') togglePause(); };
+$('muteBtn').onclick = () => { SND.on = !SND.on; $('muteBtn').textContent = 'Dźwięk: ' + (SND.on ? 'wł.' : 'wył.'); };
+
+
+// ---------- online: the host runs the battle and streams it, the guest draws it ----------
+const SO = window.SiegeOnline;
+const WSTATE = ['idle', 'toCat', 'crewing', 'toWell', 'filling', 'toTarget', 'toPile', 'loading', 'toSlot', 'climbUp', 'throw', 'place', 'climbDown', 'dead'];
+const CARRY = [null, 'water', 'stone', 'brick', 'wood'];
+const r2 = v => Math.round(v * 2);
+const hostNet = { keyN: 0, keyT: -99, keyMap: null, sendT: 0 };
+const remote = { g: -1, a: 450, p: 700, f: 0, done: 0, c: null };
+const gst = { live: false, key: null, keyMap: null, blocks: new Map(), projs: new Map(), lastEv: 0, aim: { angle: 45, power: 0.7 }, fires: 0, crew: null, inSent: '', inT: 0 };
+let holdOn = false;
+
+function setUrl(u) { try { history.replaceState(null, '', u); } catch (e) { /* ignore */ } }
+
+function onlineBox() {
+  if (!ON.role) {
+    const off = !SO.configured();
+    return `<div class="onl"><div><b>Gra przez internet</b> <span class="dim">· każdy na swoim urządzeniu</span></div>
+      <div class="row"><button class="ghost" id="hostBtn" type="button"${off ? ' disabled' : ''}>Utwórz pokój</button>
+      <input id="joinCode" placeholder="kod pokoju" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"${off ? ' disabled' : ''}>
+      <button class="ghost" id="joinBtn" type="button"${off ? ' disabled' : ''}>Dołącz</button></div>
+      <small class="dim">${off ? 'Gra online nie jest jeszcze skonfigurowana na tej stronie. ' : ''}Gospodarz broni Zamku Zachodniego i liczy bitwę u siebie, a stan bitwy przechodzi przez bazę danych Firebase (Google). <a href="prawne.html#prywatnosc">Szczegóły</a></small></div>`;
+  }
+  return `<div class="onl"><div class="netst"><span class="led" id="led"></span><span id="netText">…</span></div>
+    ${ON.role === 'host' ? `<div id="shareBox"><div class="dim">Wyślij ten link przeciwnikowi (kod pokoju: <b id="roomCode">${ON.net.room}</b>):</div>
+      <div class="lnk" id="shareLink">${SO.link(ON.net.room)}</div>
+      <div class="row"><button class="ghost" id="copyBtn" type="button">Kopiuj link</button>${navigator.share ? '<button class="ghost" id="shareBtn" type="button">Udostępnij…</button>' : ''}</div></div>` : ''}
+    <div class="row"><button class="ghost" id="leaveBtn" type="button">Wyjdź z pokoju</button></div></div>`;
+}
+function wireOnlineBox() {
+  const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  on('hostBtn', () => enterRoom(SO.randomCode(), true));
+  on('joinBtn', () => {
+    const code = SO.cleanCode($('joinCode').value);
+    if (!SO.ROOM_RE.test(code)) { alert('Kod pokoju ma 6 znaków (litery i cyfry).'); return; }
+    enterRoom(code, false);
+  });
+  const jc = $('joinCode');
+  if (jc) jc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); $('joinBtn').click(); } });
+  on('leaveBtn', () => leaveRoom());
+  on('copyBtn', async () => {
+    const l = SO.link(ON.net.room);
+    try { await navigator.clipboard.writeText(l); $('copyBtn').textContent = 'Skopiowano ✓'; } catch (e) { prompt('Skopiuj link:', l); }
+  });
+  on('shareBtn', () => navigator.share({ title: 'Kamień i Cegła', text: 'Zagraj ze mną w Kamień i Cegłę!', url: SO.link(ON.net.room) }).catch(() => {}));
+  netUi();
+}
+function netUi() {
+  if (!ON.net) return;
+  const st = ON.net.status();
+  if ($('led')) { $('led').className = 'led ' + st.kind; $('netText').textContent = st.text; }
+  if ($('shareBox')) $('shareBox').hidden = !!ON.net.opp;
+  const sb = $('startBtn');
+  if (sb && ON.role === 'host') { sb.disabled = !ON.net.opp; sb.textContent = ON.net.opp ? 'Do boju' : 'Czekam na przeciwnika…'; }
+}
+function updatePads() {
+  const pads = document.querySelectorAll('#pads .pad');
+  pads.forEach((p, i) => { p.style.visibility = !ON.role || i === ON.me ? '' : 'hidden'; });
+  $('pauseBtn').hidden = !!ON.role;
+}
+
+function enterRoom(room, host) {
+  leaveRoom(true);
+  ON.role = host ? 'host' : 'guest'; ON.me = host ? 0 : 1; ON.g = 0;
+  ON.net = SO.create({ room, host, onChange: onNetChange, onCfg: guestCfg, onKey: guestKey, onSnap: guestSnap, onInput: hostInput });
+  setUrl('?oblezenie=' + room + (host ? '&gospodarz=1' : ''));
+  updatePads();
+  reset();
+  if (host) showMenu(); else guestLobby();
+  ON.net.start();
+}
+function leaveRoom(quiet) {
+  if (ON.net) ON.net.leave();
+  const was = ON.role;
+  ON.role = null; ON.net = null; ON.me = 0; ON.g = 0; holdOn = false; gst.live = false;
+  if (!was) return;
+  setUrl(location.pathname);
+  updatePads();
+  if (!quiet) { reset(); showMenu(); }
+}
+function onNetChange(n) {
+  if (n !== ON.net) return;
+  if (ON.role === 'host' && n.opp && !hostNet.oppSeen) hostNet.keyMap = null; // fresh keyframe for a (re)joining guest
+  hostNet.oppSeen = n.opp;
+  if (ON.role === 'guest' && n.closed) {
+    state = 'menu'; gst.live = false; holdOn = false;
+    card.innerHTML = `<h1>Pokój zamknięty</h1><p>Gospodarz zakończył grę online.</p><div class="row"><button class="btn" type="button" id="leaveBtn">Graj na tym urządzeniu</button></div>`;
+    $('leaveBtn').onclick = () => leaveRoom();
+    ov.hidden = false;
+    return;
+  }
+  netUi();
+  updateHold();
+}
+function updateHold() {
+  const need = !!ON.role && ON.net && !ON.net.opp && (state === 'play' || state === 'ending') && (ON.role === 'host' || gst.live);
+  if (need && !holdOn) {
+    holdOn = true;
+    card.innerHTML = `<h1>Czekam…</h1><p>${ON.role === 'host' ? 'Przeciwnik się rozłączył. Bitwa stoi do jego powrotu.' : 'Gospodarz się rozłączył. Bitwa ruszy, gdy wróci.'}</p>
+      <div class="onl"><div class="netst"><span class="led" id="led"></span><span id="netText">…</span></div></div>
+      <div class="row"><button class="ghost" type="button" id="leaveBtn">Wyjdź z pokoju</button></div>`;
+    $('leaveBtn').onclick = () => leaveRoom();
+    netUi();
+    ov.hidden = false;
+  } else if (!need && holdOn) {
+    holdOn = false;
+    if (state === 'play' || state === 'ending') ov.hidden = true;
+  }
+}
+
+// --- host ---
+function hostStartMatch() {
+  const g = Math.floor(Date.now() / 1000) % 1e9;
+  ON.g = g > ON.g ? g : ON.g + 1;
+  Object.assign(remote, { g: -1, a: 450, p: 700, f: 0, done: 0, c: null });
+  hostNet.keyMap = null;
+  ON.net.sendCfg({ ...cfg }, ON.g);
+  start();
+}
+function hostInput(v) {
+  if (!v || v.g !== ON.g) return;
+  remote.g = v.g;
+  remote.a = Number.isFinite(v.a) ? v.a : 450;
+  remote.p = Number.isFinite(v.p) ? v.p : 700;
+  remote.f = Number.isFinite(v.f) ? v.f : 0;
+  if (Number.isFinite(v.c)) remote.c = v.c;
+}
+function applyRemote() {
+  if (remote.g !== ON.g) return;
+  const p = players[1], c = castles[1];
+  p.angle = clamp(remote.a / 10, 15, 75);
+  p.power = clamp(remote.p / 1000, 0.3, 1);
+  if (remote.c != null) c.crewTarget = clamp(remote.c, 0, c.workers.filter(w => w.alive).length);
+  if (remote.f > remote.done) { remote.done = remote.f; tryFire(1); }
+}
+function blockRec(b) {
+  const k = b.blk;
+  return [k.uid, k.owner, k.si, r2(b.position.x), r2(b.position.y), Math.round(b.angle * 100), Math.max(0, Math.round(k.hp / k.maxHp * 100)),
+    k.fire ? Math.max(1, Math.round(k.fire.int * 20)) : 0, Math.round(k.char * 20), Math.round(clamp(k.alpha, 0, 1) * 20)];
+}
+function dynState() {
+  return {
+    g: ON.g, T: Math.round(T * 100) / 100, st: state === 'paused' ? 'play' : state, lo: loser ? loser.id : -1, wd: Math.round(wind * 1000),
+    pl: players.map(p => [Math.round(p.angle * 10), Math.round(p.power * 1000), Math.round(p.load * 1000), Math.round(p.charge * 1000), Math.round(p.fireT * 100), Math.round(p.denyT * 100)]),
+    ca: castles.map(c => [Math.round(c.integrity * 1000), c.shots, c.lost, Math.round(c.catHitT * 100), c.crewTarget]),
+    wk: castles.map(c => c.workers.map(w => [r2(w.x), Math.round(w.climb), Math.round(w.ladder), w.alive ? -1 : Math.round(w.deadT * 10), w.face,
+      Math.max(0, CARRY.indexOf(w.carry)), Math.max(0, WSTATE.indexOf(w.state)), Math.round((w.ph % 63) * 10), w.role === 'crew' ? 1 : 0, w.thrown ? 1 : 0, Math.round(w.fallY || G)])),
+    pj: projs.map(b => [b.proj.uid, r2(b.position.x), r2(b.position.y), Math.round(b.proj.r * 10), Math.round(b.proj.ch * 100), Math.round(clamp(b.proj.alpha, 0, 1) * 100), b.proj.landed ? 1 : 0]),
+    ev: EV.filter(e => e[1] > T - 1.5).slice(-60),
+  };
+}
+// ~8×/s: full picture of all blocks every 3 s, in between only the blocks that changed since then
+function hostSend() {
+  if (ON.role !== 'host' || !ON.net || !ON.net.opp || !ON.g || !players.length) return;
+  if (state === 'menu') return;
+  const now = performance.now(), every = state === 'over' ? 1000 : 125;
+  if (now - hostNet.sendT < every) return;
+  hostNet.sendT = now;
+  const recs = blocks.map(blockRec);
+  if (!hostNet.keyMap || T - hostNet.keyT > 3 || T < hostNet.keyT) {
+    hostNet.keyN++; hostNet.keyT = T;
+    hostNet.keyMap = new Map(recs.map(r => [r[0], r.join(',')]));
+    ON.net.sendKey(JSON.stringify({ g: ON.g, b: recs }), hostNet.keyN);
+  }
+  const changed = [], seen = new Set();
+  for (const r of recs) { seen.add(r[0]); if (hostNet.keyMap.get(r[0]) !== r.join(',')) changed.push(r); }
+  const gone = [];
+  for (const id of hostNet.keyMap.keys()) if (!seen.has(id)) gone.push(id);
+  const d = dynState();
+  d.k = hostNet.keyN; d.b = changed; d.x = gone;
+  ON.net.sendSnap(JSON.stringify(d));
+}
+
+// --- guest ---
+function guestLobby() {
+  state = 'menu'; gst.live = false; holdOn = false;
+  card.innerHTML = `<h1>Kamień i Cegła</h1>
+    <p>Dołączasz do bitwy jako <b style="color:${COL.east}">Zamek Wschodni</b>. Gospodarz wybiera ustawienia i rozpoczyna bitwę – gra ruszy sama.</p>
+    <div class="ctl"><div style="border-top-color:var(--east)"><b>Twoje sterowanie</b><br><kbd>W</kbd> <kbd>S</kbd> lub <kbd>↑</kbd> <kbd>↓</kbd> kąt · <kbd>A</kbd> <kbd>D</kbd> lub <kbd>←</kbd> <kbd>→</kbd> siła<br><kbd>Spacja</kbd> lub <kbd>Enter</kbd> strzał · <kbd>Q</kbd> <kbd>E</kbd> ludzie</div>
+    <div><b>Na telefonie</b><br>Przyciski pod polem bitwy: ▲▼ kąt, − + siła, „Rzut”. Liczbę ludzi przy katapulcie zmieniasz przyciskami − + w panelu zamku.</div></div>
+    ${onlineBox()}`;
+  wireOnlineBox();
+  ov.hidden = false;
+}
+function guestSetup(c) {
+  Object.assign(cfg, c);
+  Composite.clear(world, false);
+  blocks = []; projs = []; parts = [];
+  castles = [0, 1].map(id => { const k = castleGeom(id); layoutCastle(id, cfg, spec => k.slots.push({ spec })); return k; });
+  players = [0, 1].map(() => ({ angle: 45, power: 0.7, load: 0, charge: 0, fireT: -99, denyT: -99 }));
+  gst.blocks.clear(); gst.projs.clear(); gst.key = null; gst.keyMap = null; gst.lastEv = -1;
+  gst.aim = { angle: 45, power: 0.7 }; gst.fires = 0; gst.crew = null; gst.inSent = '';
+  T = 0; loser = null; state = 'play'; gst.live = false; holdOn = false;
+}
+function guestCfg(c, g) {
+  if (ON.role !== 'guest' || g === ON.g) return;
+  ON.g = g;
+  guestSetup(c);
+  ov.hidden = true;
+  updateHold();
+}
+function guestKey(k) {
+  if (ON.role !== 'guest' || !k || k.g !== ON.g || !Array.isArray(k.b)) return;
+  gst.key = k;
+  gst.keyMap = new Map(k.b.map(r => [r[0], r]));
+  syncBlocks(gst.keyMap);
+}
+function syncBlocks(map) {
+  for (const [uid, r] of map) {
+    let b = gst.blocks.get(uid);
+    if (!b) {
+      const c = castles[r[1]], slot = c && c.slots[r[2]];
+      if (!slot) continue;
+      const sp = slot.spec;
+      b = makeBody(sp);
+      b.blk = { uid, type: sp.type, kind: sp.kind, w: sp.w, h: sp.h, flag: sp.flag || null, hp: 1, maxHp: 1, owner: r[1], fire: null, char: 0,
+        tone: rand(-12, 12), cracks: genCracks(), alpha: 1 };
+      b.tgt = { x: r[3] / 2, y: r[4] / 2, a: r[5] / 100 };
+      Body.setPosition(b, { x: b.tgt.x, y: b.tgt.y }); Body.setAngle(b, b.tgt.a);
+      gst.blocks.set(uid, b); blocks.push(b);
+    }
+    b.tgt.x = r[3] / 2; b.tgt.y = r[4] / 2; b.tgt.a = r[5] / 100;
+    const k = b.blk;
+    k.hp = r[6] / 100; k.fire = r[7] ? { int: r[7] / 20 } : null; k.char = r[8] / 20; k.alpha = r[9] / 20;
+  }
+  for (const [uid, b] of gst.blocks) {
+    if (map.has(uid)) continue;
+    gst.blocks.delete(uid);
+    const i = blocks.indexOf(b); if (i >= 0) blocks.splice(i, 1);
+  }
+}
+function guestSnap(sn) {
+  if (ON.role !== 'guest') return;
+  if (!sn) { if (ON.g && state !== 'menu') { ON.g = 0; guestLobby(); } return; }
+  if (sn.g !== ON.g || !castles.length) return;
+  gst.live = true;
+  if (Math.abs(T - sn.T) > 0.4) T = sn.T;
+  wind = sn.wd / 1000;
+  const prev = state;
+  state = sn.st; loser = sn.lo >= 0 ? castles[sn.lo] : null;
+  sn.pl.forEach((a, i) => {
+    const p = players[i];
+    if (i !== 1) { p.angle = a[0] / 10; p.power = a[1] / 1000; }
+    p.load = a[2] / 1000; p.charge = a[3] / 1000; p.fireT = a[4] / 100; p.denyT = a[5] / 100;
+  });
+  sn.ca.forEach((a, i) => {
+    const c = castles[i];
+    c.integrity = a[0] / 1000; c.shots = a[1]; c.lost = a[2]; c.catHitT = a[3] / 100;
+    if (i === 1) { if (gst.crew == null) gst.crew = a[4]; c.crewTarget = gst.crew; } else c.crewTarget = a[4];
+  });
+  sn.wk.forEach((arr, i) => {
+    const c = castles[i];
+    while (c.workers.length < arr.length) c.workers.push({ c, x: arr[c.workers.length][0] / 2, tx: null });
+    c.workers.length = arr.length;
+    arr.forEach((r, j) => {
+      const w = c.workers[j], nx = r[0] / 2;
+      if (w.tx == null || Math.abs(w.x - nx) > 80) w.x = nx;
+      w.tx = nx; w.climb = r[1]; w.ladder = r[2]; w.alive = r[3] < 0; w.deadT = r[3] < 0 ? 0 : r[3] / 10;
+      w.face = r[4]; w.carry = CARRY[r[5]] || null; w.state = WSTATE[r[6]] || 'idle'; w.ph = r[7] / 10;
+      w.role = r[8] ? 'crew' : 'build'; w.thrown = !!r[9]; w.fallY = r[10];
+    });
+  });
+  const now = performance.now(), seenP = new Set();
+  for (const r of sn.pj) {
+    seenP.add(r[0]);
+    let b = gst.projs.get(r[0]);
+    const x = r[1] / 2, y = r[2] / 2;
+    if (!b) {
+      b = { position: { x, y }, velocity: { x: 0, y: 0 }, tgt: { x, y, vx: 0, vy: 0, t: now }, proj: { uid: r[0] } };
+      gst.projs.set(r[0], b); projs.push(b);
+    } else {
+      const dt = Math.max(0.05, (now - b.tgt.t) / 1000);
+      b.tgt.vx = (x - b.tgt.x) / dt; b.tgt.vy = (y - b.tgt.y) / dt;
+      b.velocity = { x: b.tgt.vx / 60, y: b.tgt.vy / 60 };
+      b.tgt.x = x; b.tgt.y = y; b.tgt.t = now;
+    }
+    Object.assign(b.proj, { r: r[3] / 10, ch: r[4] / 100, alpha: r[5] / 100, landed: !!r[6] });
+    if (b.proj.landed) { b.tgt.vx = 0; b.tgt.vy = 0; }
+  }
+  for (const [uid, b] of gst.projs) if (!seenP.has(uid)) { gst.projs.delete(uid); const i = projs.indexOf(b); if (i >= 0) projs.splice(i, 1); }
+  // effects: play only events newer than the last one seen (the first snapshot just sets the marker)
+  for (const e of sn.ev) {
+    if (e[0] <= gst.lastEv) continue;
+    if (gst.lastEv >= 0 && FX[e[2]]) FX[e[2]](...e.slice(3));
+  }
+  if (sn.ev.length) gst.lastEv = Math.max(gst.lastEv, sn.ev[sn.ev.length - 1][0]);
+  else if (gst.lastEv < 0) gst.lastEv = 0;
+  if (gst.key && sn.k === gst.key.n) {
+    const map = new Map(gst.keyMap);
+    for (const r of sn.b) map.set(r[0], r);
+    for (const id of sn.x) map.delete(id);
+    syncBlocks(map);
+  }
+  if (state === 'over' && prev !== 'over' && loser) showOver();
+  updateHold();
+}
+function guestFrame(dt) {
+  if (gst.live && state !== 'over') T += dt;
+  const a = Math.min(1, dt * 12), now = performance.now();
+  for (const b of blocks) {
+    const t = b.tgt; if (!t) continue;
+    const nx = lerp(b.position.x, t.x, a), ny = lerp(b.position.y, t.y, a), na = lerp(b.angle, t.a, a);
+    if (Math.abs(nx - b.position.x) > 0.02 || Math.abs(ny - b.position.y) > 0.02) Body.setPosition(b, { x: nx, y: ny });
+    if (Math.abs(na - b.angle) > 0.0005) Body.setAngle(b, na);
+  }
+  for (const b of projs) {
+    // flying stones: extrapolate from the last two positions (with gravity) so they move smoothly between updates
+    const t = b.tgt, age = Math.min(0.25, (now - t.t) / 1000);
+    const px = t.x + t.vx * age, py = t.y + t.vy * age + (b.proj.landed ? 0 : 500 * age * age);
+    b.position.x = lerp(b.position.x, px, 0.5); b.position.y = lerp(b.position.y, py, 0.5);
+    if (!b.proj.landed && gst.live) projTrail(b);
+  }
+  for (const c of castles) for (const w of c.workers) if (w.tx != null) w.x = lerp(w.x, w.tx, a);
+  if (gst.live) for (const b of blocks) if (b.blk.fire) burnFx(b, dt);
+  cosmetics(dt);
+  if (state === 'play' && gst.live) {
+    const k = ctrl(1), m = gst.aim;
+    if (k.up) m.angle = Math.min(75, m.angle + 30 * dt);
+    if (k.down) m.angle = Math.max(15, m.angle - 30 * dt);
+    if (k.more) m.power = Math.min(1, m.power + 0.35 * dt);
+    if (k.less) m.power = Math.max(0.3, m.power - 0.35 * dt);
+    players[1].angle = m.angle; players[1].power = m.power;
+    guestSendInput(false);
+  }
+}
+function guestSendInput(force) {
+  if (ON.role !== 'guest' || !ON.net || !ON.g) return;
+  const m = gst.aim;
+  const d = JSON.stringify({ g: ON.g, a: Math.round(m.angle * 10), p: Math.round(m.power * 1000), f: gst.fires, c: gst.crew == null ? cfg.crew : gst.crew });
+  const now = performance.now();
+  if (d === gst.inSent || (!force && now - gst.inT < 100)) return;
+  gst.inSent = d; gst.inT = now;
+  ON.net.sendInput(d);
+}
+function fireMine() {
+  if (state !== 'play') return;
+  if (ON.role === 'host') tryFire(0);
+  else if (ON.role === 'guest' && ON.g && gst.live) { gst.fires++; guestSendInput(true); }
+}
+
+reset();
+{
+  const q = new URLSearchParams(location.search), room = SO.cleanCode(q.get('oblezenie'));
+  if (room && SO.ROOM_RE.test(room)) enterRoom(room, q.get('gospodarz') === '1');
+  else showMenu();
+}
+resize();
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (ON.role === 'guest') guestFrame(dt);
+  else if (state !== 'paused' && !holdOn) {
+    acc += dt; let n = 0;
+    while (acc >= STEP && n < 4) { step(STEP); acc -= STEP; n++; }
+    if (n === 4) acc = 0;
+  }
+  if (ON.role === 'host') hostSend();
+  draw(); hud();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
